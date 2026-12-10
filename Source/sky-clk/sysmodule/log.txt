@@ -1,0 +1,8 @@
+[0ls] === hoc-clk 1.0.0 ===
+[0ls] by m4xw, natinusala, p-sam, Souldbminer, Lightos_ and Dominatorul
+[0ls] [setup] fs up
+[0ls] [setup] setsys done
+[0ls] [setup] config done
+[0ls] ASSERT_RESULT_OK: pmdmntInitialize
+  RC: [0x615] 0021-0003
+  in src/board/board.cpp:82
