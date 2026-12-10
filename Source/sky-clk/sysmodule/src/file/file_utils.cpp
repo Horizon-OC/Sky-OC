@@ -25,7 +25,7 @@
  */
 
 
-#include "../hos/apm_ext.h"
+#include "../hos/apm_ext.hpp"
 #include "file_utils.hpp"
 #include "config.hpp"
 #include <lockable_mutex.h>

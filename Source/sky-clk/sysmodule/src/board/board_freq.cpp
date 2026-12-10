@@ -30,8 +30,9 @@
 #include "../file/config.hpp"
 #include "../file/errors.hpp"
 #include "../file/file_utils.hpp"
-#include "../hos/apm_ext.h"
+#include "../hos/apm_ext.hpp"
 #include "board.hpp"
+#include "board_freq_table.hpp"
 #include "board_name.hpp"
 #include <lockable_mutex.h>
 
@@ -100,43 +101,6 @@ namespace board {
 
         clkrstCloseSession(&session);
         return hz;
-    }
-
-    static const u32 CpuFreqListMhz[] = { 204, 307, 409, 512, 614, 704, 806, 908, 998, 1011, 1113, 1203, 1305, 1408, 1510, 1612, 1702 };
-    static const u32 GpuFreqListMhz[] = { 306, 408, 510, 561, 612, 714, 816, 918, 1007, 1109, 1211, 1313, 1389 };
-    static const u32 MemFreqListMhz[] = { 204, 665, 1600, 1904, 2133, 2750, 3200 };
-
-    static constexpr u32 MemFreqTopMhz = 3750;
-    static constexpr u32 MemFreqTopReportedHz = 3750000000;
-
-    static u32 CopyMhzList(const u32 *mhz, size_t count, u32 *outList, u32 maxCount) {
-        size_t n = count < maxCount ? count : maxCount;
-        for (size_t i = 0; i < n; i++) {
-            outList[i] = mhz[i] * 1000000;
-        }
-        return static_cast<u32>(n);
-    }
-
-    static u32 HardcodedRangeFreqList(HocClkModule module, u32 reportedMaxHz, u32 *outList, u32 maxCount) {
-        switch (module) {
-            case HocClkModule_CPU:
-                return CopyMhzList(CpuFreqListMhz, sizeof(CpuFreqListMhz) / sizeof(CpuFreqListMhz[0]), outList, maxCount);
-            case HocClkModule_GPU:
-                return CopyMhzList(GpuFreqListMhz, sizeof(GpuFreqListMhz) / sizeof(GpuFreqListMhz[0]), outList, maxCount);
-            case HocClkModule_MEM: {
-                u32 mhz[sizeof(MemFreqListMhz) / sizeof(MemFreqListMhz[0]) + 1] = {};
-                size_t count = sizeof(MemFreqListMhz) / sizeof(MemFreqListMhz[0]);
-                for (size_t i = 0; i < count; i++) {
-                    mhz[i] = MemFreqListMhz[i];
-                }
-                if (reportedMaxHz == MemFreqTopReportedHz) {
-                    mhz[count++] = MemFreqTopMhz;
-                }
-                return CopyMhzList(mhz, count, outList, maxCount);
-            }
-            default:
-                return 0;
-        }
     }
 
     void GetFreqList(HocClkModule module, u32 *outList, u32 maxCount, u32 *outCount) {

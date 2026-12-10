@@ -94,9 +94,6 @@ void FreqChoiceGui::listUI() {
         // Per-SoC/config max-clock filtering was removed with the KIP/config payloads.
         // Safety coloring is disabled until the S2 limits are re-done.
 
-        if (moduleName == "mem" && mhz <= 600)
-            continue;
-
         this->listElement->addItem(this->createFreqListItem(hz, (mhz == this->selectedHz / 1000000)));
     }
 

@@ -30,7 +30,7 @@
 
 #include "../file/errors.hpp"
 #include "../file/file_utils.hpp"
-#include "../hos/apm_ext.h"
+#include "../hos/apm_ext.hpp"
 #include <lockable_mutex.h>
 
 
@@ -66,7 +66,14 @@ namespace board {
                 return;
             }
 
-            SetHz(module, getHzFunc(*apmConfiguration));
+            const u32 hz = getHzFunc(*apmConfiguration);
+            if (hz == 0) {
+                /* The log never recorded this module under this configuration. */
+                file::utils::LogLine("[board] no stock clock for apm configuration %x, keeping current clocks", confId);
+                return;
+            }
+
+            SetHz(module, hz);
         } else {
             u32 mode = 0;
             rc = apmExtGetPerformanceMode(&mode);

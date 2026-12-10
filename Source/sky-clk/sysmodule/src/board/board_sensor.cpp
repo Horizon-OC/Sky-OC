@@ -29,10 +29,10 @@
 #include <hocclk.h>
 #include <pwm.h>
 #include <switch.h>
-#include <tmp451.h>
+#include <tmp451.hpp>
 
 #include "../file/config.hpp"
-#include "../hos/apm_ext.h"
+#include "../hos/apm_ext.hpp"
 #include "board.hpp"
 #include <lockable_mutex.h>
 

@@ -24,50 +24,15 @@
  * --------------------------------------------------------------------------
  */
 
-#include <stdatomic.h>
+#include <hocclk/apm.h>
 
-#include "apm_ext.h"
-
-static Service g_apmSrv;
-static Service g_apmSysSrv;
-static atomic_size_t g_refCnt;
-
-Result apmExtInitialize(void) {
-    g_refCnt++;
-
-    if (serviceIsActive(&g_apmSrv)) {
-        return 0;
-    }
-
-    Result rc = 0;
-
-    rc = smGetService(&g_apmSrv, "apm");
-    if (R_SUCCEEDED(rc)) {
-        rc = smGetService(&g_apmSysSrv, "apm:sys");
-    }
-
-    if (R_FAILED(rc)) {
-        apmExtExit();
-    }
-
-    return rc;
-}
-
-void apmExtExit(void) {
-    if (--g_refCnt == 0) {
-        serviceClose(&g_apmSrv);
-        serviceClose(&g_apmSysSrv);
-    }
-}
-
-Result apmExtGetPerformanceMode(u32 *out_mode) {
-    return serviceDispatchOut(&g_apmSrv, 1, *out_mode);
-}
-
-Result apmExtSysRequestPerformanceMode(u32 mode) {
-    return serviceDispatchIn(&g_apmSysSrv, 0, mode);
-}
-
-Result apmExtGetCurrentPerformanceConfiguration(u32 *out_conf) {
-    return serviceDispatchOut(&g_apmSysSrv, 7, *out_conf);
-}
+/*  ID            CPU         GPU         DRAM        */
+HocClkApmConfiguration hocclk_g_apm_configurations[] = {
+    { 0x00030000, 1100800000, 561000000,  2133000000 }, /* Handheld */
+    { 0x00030001, 998400000,  1007250000, 3200000000 }, /* Docked */
+    { 0x00030002, 1523200000, 306000000,  2133000000 }, /* Handheld boost mode */
+    { 0x00030003, 1523200000, 306000000,  3200000000 }, /* Docked boost mode */
+    { 0x00030004, 1100800000, 306000000,  2133000000 }, /* ??? */
+    { 0x00030005, 998400000,  306000000,  3200000000 }, /* ??? */
+    { 0, 0, 0, 0 },
+};

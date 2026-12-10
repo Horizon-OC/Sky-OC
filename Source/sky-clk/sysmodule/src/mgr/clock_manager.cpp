@@ -53,10 +53,10 @@ namespace mgr {
 
     bool IsAssignableHz(HocClkModule module, std::uint32_t hz) {
         switch (module) {
-            case HocClkModule_CPU:
-                return hz >= 500000000;
-            case HocClkModule_MEM:
-                return hz >= 665600000;
+            // case HocClkModule_CPU:
+            //     return hz >= 500000000;
+            // case HocClkModule_MEM:
+            //     return hz >= 665600000;
             default:
                 return true;
         }

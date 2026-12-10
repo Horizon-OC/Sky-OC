@@ -27,7 +27,7 @@
 #include <hocclk.h>
 #include <switch.h>
 
-#include "../hos/apm_ext.h"
+#include "../hos/apm_ext.hpp"
 #include "board.hpp"
 #include <lockable_mutex.h>
 

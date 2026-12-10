@@ -24,25 +24,51 @@
  * --------------------------------------------------------------------------
  */
 
-#include <hocclk/apm.h>
+#include <atomic>
+#include <cstddef>
 
-/* TODO: update this*/
-HocClkApmConfiguration hocclk_g_apm_configurations[] = {
-    { 0x00010000, 1020000000, 384000000, 1600000000 },
-    { 0x00010001, 1020000000, 768000000, 1600000000 },
-    { 0x00010002, 1224000000, 691200000, 1600000000 },
-    { 0x00020000, 1020000000, 230400000, 1600000000 },
-    { 0x00020001, 1020000000, 307200000, 1600000000 },
-    { 0x00020002, 1224000000, 230400000, 1600000000 },
-    { 0x00020003, 1020000000, 307200000, 1331200000 },
-    { 0x00020004, 1020000000, 384000000, 1331200000 },
-    { 0x00020005, 1020000000, 307200000, 1065600000 },
-    { 0x00020006, 1020000000, 384000000, 1065600000 },
-    { 0x92220007, 1020000000, 460800000, 1600000000 },
-    { 0x92220008, 1020000000, 460800000, 1331200000 },
-    { 0x92220009, 1785000000, 76800000, 1600000000 },
-    { 0x9222000A, 1785000000, 76800000, 1331200000 },
-    { 0x9222000B, 1020000000, 76800000, 1600000000 },
-    { 0x9222000C, 1020000000, 76800000, 1331200000 },
-    { 0, 0, 0, 0 },
-};
+#include "apm_ext.hpp"
+
+static Service g_apmSrv;
+static Service g_apmSysSrv;
+static std::atomic<std::size_t> g_refCnt;
+
+Result apmExtInitialize(void) {
+    g_refCnt++;
+
+    if (serviceIsActive(&g_apmSrv)) {
+        return 0;
+    }
+
+    Result rc = 0;
+
+    rc = smGetService(&g_apmSrv, "apm");
+    if (R_SUCCEEDED(rc)) {
+        rc = smGetService(&g_apmSysSrv, "apm:sys");
+    }
+
+    if (R_FAILED(rc)) {
+        apmExtExit();
+    }
+
+    return rc;
+}
+
+void apmExtExit(void) {
+    if (--g_refCnt == 0) {
+        serviceClose(&g_apmSrv);
+        serviceClose(&g_apmSysSrv);
+    }
+}
+
+Result apmExtGetPerformanceMode(u32 *out_mode) {
+    return serviceDispatchOut(&g_apmSrv, 1, *out_mode);
+}
+
+Result apmExtSysRequestPerformanceMode(u32 mode) {
+    return serviceDispatchIn(&g_apmSysSrv, 0, mode);
+}
+
+Result apmExtGetCurrentPerformanceConfiguration(u32 *out_conf) {
+    return serviceDispatchOut(&g_apmSysSrv, 7, *out_conf);
+}

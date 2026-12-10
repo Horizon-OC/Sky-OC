@@ -36,7 +36,7 @@
 #include <unistd.h>
 
 #include "../board/board.hpp"
-#include "../hos/apm_ext.h"
+#include "../hos/apm_ext.hpp"
 #include "config.hpp"
 #include "errors.hpp"
 #include "file_utils.hpp"

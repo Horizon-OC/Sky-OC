@@ -29,10 +29,10 @@
 #include <notification.h>
 #include <pwm.h>
 #include <switch.h>
-#include <tmp451.h>
+#include <tmp451.hpp>
 
 #include "../file/file_utils.hpp"
-#include "../hos/apm_ext.h"
+#include "../hos/apm_ext.hpp"
 #include "../hos/rgltr.h"
 #include "board.hpp"
 #include "board_fuse.hpp"
@@ -80,7 +80,7 @@ namespace board {
         batteryInfoInitialize();
 
         Result pwmCheck = 1;
-        if (hosversionAtLeast(6, 0, 0) && R_SUCCEEDED(pwmInitialize())) {
+        if (R_SUCCEEDED(pwmInitialize())) {
             pwmCheck = pwmOpenSession2(&iCon, 0x3D000001);
         }
 

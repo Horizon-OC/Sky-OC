@@ -26,10 +26,6 @@
 
 #pragma once
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 #include <switch.h>
 
 Result apmExtInitialize(void);
@@ -38,19 +34,14 @@ void apmExtExit(void);
 Result apmExtGetPerformanceMode(u32 *out_mode);
 Result apmExtSysRequestPerformanceMode(u32 mode);
 Result apmExtGetCurrentPerformanceConfiguration(u32 *out_conf);
-Result apmExtSysRequestPerformanceMode(u32 mode);
 Result apmExtSysSetCpuBoostMode(u32 mode);
 
-Result apmExtGetPerformanceMode(u32 *out_mode);
-Result apmExtGetCurrentPerformanceConfiguration(u32 *out_conf);
-
-inline bool apmExtIsCPUBoosted(u32 conf_id) {  // CPU boosted to 1785 MHz
-    return (conf_id == 0x92220009 || conf_id == 0x9222000A);
-};
-inline bool apmExtIsBoostMode(u32 conf_id) {  // GPU throttled to 76.8 MHz
-    return (conf_id >= 0x92220009 && conf_id <= 0x9222000C);
-};
-
-#ifdef __cplusplus
+/// configurations with the CPU boosted to 1523.2 MHz.
+inline bool apmExtIsCPUBoosted(u32 conf_id) {
+    return conf_id == 0x00030002 || conf_id == 0x00030003;
 }
-#endif
+
+/// configurations with the GPU throttled to 306 MHz.
+inline bool apmExtIsBoostMode(u32 conf_id) {
+    return conf_id >= 0x00030002 && conf_id <= 0x00030005;
+}
