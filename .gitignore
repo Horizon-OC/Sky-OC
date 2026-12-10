@@ -31,3 +31,5 @@
 *.out
 *.app
 /.vscode
+Source/sky-clk/sysmodule/sky-clk.nso
+*.nso

@@ -83,10 +83,10 @@ typedef enum {
     PcvPowerDomain_Max77620_Ldo6 = 10,
     PcvPowerDomain_Max77620_Ldo7 = 11,
     PcvPowerDomain_Max77620_Ldo8 = 12,
-    PcvPowerDomain_Max77621_Cpu = 13,
-    PcvPowerDomain_Max77621_Gpu = 14,
-    PcvPowerDomain_Max77812_Cpu = 15,
-    PcvPowerDomain_Max77812_Gpu = 16,
+    PcvPowerDomain_Da9092_CpuA = 13,
+    PcvPowerDomain_Da9092_GpuA = 14,
+    PcvPowerDomain_Da9092_CpuB = 15,
+    PcvPowerDomain_Da9092_GpuB = 16,
     PcvPowerDomain_Max77812_Dram = 17,
 } PowerDomain;
 
@@ -104,9 +104,7 @@ typedef enum {
     PcvPowerDomainId_Max77620_Ldo6 = 0x3A0000A6,
     PcvPowerDomainId_Max77620_Ldo7 = 0x3A0000A7,
     PcvPowerDomainId_Max77620_Ldo8 = 0x3A0000A8,
-    PcvPowerDomainId_Max77621_Cpu = 0x3A000003,
-    PcvPowerDomainId_Max77621_Gpu = 0x3A000004,
-    PcvPowerDomainId_Max77812_Cpu = 0x3A000003,
-    PcvPowerDomainId_Max77812_Gpu = 0x3A000004,
-    PcvPowerDomainId_Max77812_Dram = 0x3A000005,  // vddq
+    PcvPowerDomainId_Da9092_Cpu = 0x3A000003,
+    PcvPowerDomainId_Da9092_Gpu = 0x3A000004,
+    PcvPowerDomainId_Da9092_Unk = 0x3A000005,  // vddq
 } PowerDomainId;

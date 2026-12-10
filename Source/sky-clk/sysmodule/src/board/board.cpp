@@ -54,15 +54,8 @@ namespace board {
 
     /* TODO: Check for config */
     void Initialize() {
-        Result rc = 0;
-
-        if (HOSSVC_HAS_CLKRST) {
-            rc = clkrstInitialize();
-            ASSERT_RESULT_OK(rc, "clkrstInitialize");
-        } else {
-            rc = pcvInitialize();
-            ASSERT_RESULT_OK(rc, "pcvInitialize");
-        }
+        Result rc = clkrstInitialize();
+        ASSERT_RESULT_OK(rc, "clkrstInitialize");
 
         rc = apmExtInitialize();
         ASSERT_RESULT_OK(rc, "apmExtInitialize");
@@ -78,7 +71,11 @@ namespace board {
         rc = tmp451Initialize();
         ASSERT_RESULT_OK(rc, "tmp451Initialize");
 
-        StartLoad();
+        rc = rgltrInitialize();
+        ASSERT_RESULT_OK(rc, "rgltrInitialize");
+        OpenVoltageSessions();
+
+        StartLoad();    
 
         batteryInfoInitialize();
 
@@ -91,12 +88,9 @@ namespace board {
     }
 
     void Exit() {
-
-        if (HOSSVC_HAS_CLKRST) {
-            clkrstExit();
-        } else {
-            pcvExit();
-        }
+        CloseVoltageSessions();
+        rgltrExit();
+        clkrstExit();
 
         apmExtExit();
         psmExit();

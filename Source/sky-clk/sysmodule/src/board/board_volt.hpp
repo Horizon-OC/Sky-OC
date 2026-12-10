@@ -35,4 +35,7 @@ namespace board {
     };
 
     u32 GetVoltage(HocClkVoltage voltage);
+    void OpenVoltageSessions();
+    void CloseVoltageSessions();
+
 }  // namespace board

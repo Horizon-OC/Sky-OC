@@ -73,6 +73,24 @@ namespace board {
         PcvPowerDomainId_Max77812_Dram = 0x3A000005, // vddq
     } PowerDomainId;
     */
+
+    namespace {
+        RgltrSession rgltrGpuSession;
+        RgltrSession rgltrCpuSession;
+    }
+
+    void OpenVoltageSessions() {
+        Result rc = rgltrOpenSession(&rgltrCpuSession, PcvPowerDomainId_Da9092_Cpu);
+        ASSERT_RESULT_OK(rc, "rgltrOpenSession");
+        rc = rgltrOpenSession(&rgltrGpuSession, PcvPowerDomainId_Da9092_Gpu);
+        ASSERT_RESULT_OK(rc, "rgltrOpenSession");
+    }
+
+    void CloseVoltageSessions() {
+        rgltrCloseSession(&rgltrCpuSession);
+        rgltrCloseSession(&rgltrGpuSession);
+    }
+
     u32 GetVoltage(HocClkVoltage voltage) {
         u32 out = 0;
         BatteryChargeInfo info;
@@ -80,7 +98,11 @@ namespace board {
             case HocClkVoltage_SOC:
             case HocClkVoltage_EMCVDD2:
             case HocClkVoltage_CPU:
+                rgltrGetVoltage(&rgltrCpuSession, &out);
+                break;
             case HocClkVoltage_GPU:
+                rgltrGetVoltage(&rgltrGpuSession, &out);
+                break;
             case HocClkVoltage_EMCVDDQ:
             case HocClkVoltage_Display:
                 break;

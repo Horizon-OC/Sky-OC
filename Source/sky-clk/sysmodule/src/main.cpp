@@ -34,6 +34,7 @@ namespace {
 
 extern "C" {
 u32 __nx_applet_type = AppletType_None;
+// kaihen wont launch unless this is an exact mutliple
 size_t __nx_heap_size = 0x200000;
 u32 __nx_fs_num_sessions = 3;
 

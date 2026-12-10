@@ -37,7 +37,6 @@
 #include "board_sensor.hpp"
 #include "board_volt.hpp"
 
-#define HOSSVC_HAS_CLKRST (hosversionAtLeast(8, 0, 0))
 #define HOSSVC_HAS_TC (hosversionAtLeast(5, 0, 0))
 
 namespace board {

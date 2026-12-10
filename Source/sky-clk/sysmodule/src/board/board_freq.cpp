@@ -63,66 +63,42 @@ namespace board {
         ASSERT_RESULT_OK(clkrstSetClockRate(&session, hz), "clkrstSetClockRate");
     }
 
-    void PcvSetHz(PcvModule moduleID, u32 hz) {
-        ASSERT_RESULT_OK(pcvSetClockRate(moduleID, hz), "pcvSetClockRate");
-    }
-
     void SetHz(HocClkModule module, u32 hz) {
-        Result rc = 0;
         bool usesGovenor = module > HocClkModule_MEM;
 
         if (usesGovenor) {
             return;
         }
 
-        u32 pcvHz = hz;
+        ClkrstSession session = {};
+        Result rc = clkrstOpenSession(&session, GetPcvModuleId(module), 3);
+        ASSERT_RESULT_OK(rc, "clkrstOpenSession");
+        ClkrstSetHz(session, hz);
 
-        if (HOSSVC_HAS_CLKRST) {
-            ClkrstSession session = {};
-            rc = clkrstOpenSession(&session, GetPcvModuleId(module), 3);
-            ASSERT_RESULT_OK(rc, "clkrstOpenSession");
-            ClkrstSetHz(session, pcvHz);
-
-            /* Voltage bug workaround. */
-            if (module == HocClkModule_CPU) {
-                svcSleepThread(300'000);
-                ClkrstSetHz(session, pcvHz);
-            }
-            clkrstCloseSession(&session);
-        } else {
-            PcvSetHz(GetPcvModule(module), pcvHz);
-
-            if (module == HocClkModule_CPU) {
-                svcSleepThread(300'000);
-                PcvSetHz(GetPcvModule(module), pcvHz);
-            }
+        /* Voltage bug workaround. */
+        if (module == HocClkModule_CPU) {
+            svcSleepThread(300'000);
+            ClkrstSetHz(session, hz);
         }
+        clkrstCloseSession(&session);
     }
 
     u32 GetHz(HocClkModule module) {
-        Result rc = 0;
         u32 hz = 0;
 
-        /* Governor and display are not clocks the PCV services can read. */
+        /* Governor and display are not clocks clkrst can read. */
         if (module > HocClkModule_MEM) {
             return 0;
         }
 
-        if (HOSSVC_HAS_CLKRST) {
-            ClkrstSession session = {};
+        ClkrstSession session = {};
+        Result rc = clkrstOpenSession(&session, GetPcvModuleId(module), 3);
+        ASSERT_RESULT_OK(rc, "clkrstOpenSession");
 
-            rc = clkrstOpenSession(&session, GetPcvModuleId(module), 3);
-            ASSERT_RESULT_OK(rc, "clkrstOpenSession");
+        rc = clkrstGetClockRate(&session, &hz);
+        ASSERT_RESULT_OK(rc, "clkrstGetClockRate");
 
-            rc = clkrstGetClockRate(&session, &hz);
-            ASSERT_RESULT_OK(rc, "clkrstGetClockRate");
-
-            clkrstCloseSession(&session);
-        } else {
-            rc = pcvGetClockRate(GetPcvModule(module), &hz);
-            ASSERT_RESULT_OK(rc, "pcvGetClockRate");
-        }
-
+        clkrstCloseSession(&session);
         return hz;
     }
 
@@ -169,20 +145,14 @@ namespace board {
         s32 tmpInMaxCount = maxCount;
         s32 tmpOutCount = 0;
 
-        if (HOSSVC_HAS_CLKRST) {
-            ClkrstSession session = {};
+        ClkrstSession session = {};
+        rc = clkrstOpenSession(&session, GetPcvModuleId(module), 3);
+        ASSERT_RESULT_OK(rc, "clkrstOpenSession");
 
-            rc = clkrstOpenSession(&session, GetPcvModuleId(module), 3);
-            ASSERT_RESULT_OK(rc, "clkrstOpenSession");
+        rc = clkrstGetPossibleClockRates(&session, outList, tmpInMaxCount, &type, &tmpOutCount);
+        ASSERT_RESULT_OK(rc, "clkrstGetPossibleClockRates");
 
-            rc = clkrstGetPossibleClockRates(&session, outList, tmpInMaxCount, &type, &tmpOutCount);
-            ASSERT_RESULT_OK(rc, "clkrstGetPossibleClockRates");
-
-            clkrstCloseSession(&session);
-        } else {
-            rc = pcvGetPossibleClockRates(GetPcvModule(module), outList, tmpInMaxCount, &type, &tmpOutCount);
-            ASSERT_RESULT_OK(rc, "pcvGetPossibleClockRates");
-        }
+        clkrstCloseSession(&session);
 
         if (type == PcvClockRatesListType_Range) {
             const u32 reportedMaxHz = (tmpOutCount > 1) ? outList[1] : 0;
