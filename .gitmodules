@@ -1,0 +1,4 @@
+[submodule "Source/sky-clk/overlay/lib/libultrahand"]
+	path = Source/sky-clk/overlay/lib/libultrahand
+	url = https://github.com/ppkantorski/libultrahand
+	branch = nx2-develop
