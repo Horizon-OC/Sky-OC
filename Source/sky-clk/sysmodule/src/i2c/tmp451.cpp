@@ -49,6 +49,6 @@ s32 tmp451TempPcb(void) {
 
 s32 tmp451TempSoc(void) {
     float temp = 0;
-    tsSessionGetTemperature(&pcbSession, &temp);
+    tsSessionGetTemperature(&socSession, &temp);
     return (s32)(temp * 1000);
 }
