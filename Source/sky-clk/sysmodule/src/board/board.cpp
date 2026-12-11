@@ -26,6 +26,7 @@
 
 #include <battery.h>
 #include <hocclk.h>
+#include <max17050.h>
 #include <notification.h>
 #include <pwm.h>
 #include <switch.h>
@@ -68,6 +69,9 @@ namespace board {
             ASSERT_RESULT_OK(rc, "tcInitialize");
         }
 
+        rc = max17050Initialize();
+        ASSERT_RESULT_OK(rc, "max17050Initialize");
+
         rc = tmp451Initialize();
         ASSERT_RESULT_OK(rc, "tmp451Initialize");
 
@@ -92,6 +96,7 @@ namespace board {
         rgltrExit();
         clkrstExit();
 
+        max17050Exit();
         apmExtExit();
         psmExit();
         if (HOSSVC_HAS_TC) {

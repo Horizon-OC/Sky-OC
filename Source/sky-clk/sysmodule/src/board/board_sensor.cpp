@@ -27,6 +27,7 @@
 #include <battery.h>
 #include <cmath>
 #include <hocclk.h>
+#include <max17050.h>
 #include <pwm.h>
 #include <switch.h>
 #include <tmp451.hpp>
@@ -88,8 +89,9 @@ namespace board {
     s32 GetPowerMw(HocClkPowerSensor sensor) {
         switch (sensor) {
             case HocClkPowerSensor_Now:
+                return max17050PowerNow();
             case HocClkPowerSensor_Avg:
-                break;
+                return max17050PowerAvg();
             default:
                 ASSERT_ENUM_VALID(HocClkPowerSensor, sensor);
         }
