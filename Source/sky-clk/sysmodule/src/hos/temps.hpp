@@ -26,17 +26,18 @@
 
 #pragma once
 
-#ifdef __cplusplus
-extern "C" {
-#endif
-
 #include <switch.h>
 
-Result tmp451Initialize(void);
-void tmp451Exit(void);
-s32 tmp451TempPcb(void);
-s32 tmp451TempSoc(void);
+namespace hos::temps {
 
-#ifdef __cplusplus
-}
-#endif
+    Result Initialize();
+    void Exit();
+    s32 GetPcb();
+    s32 GetSoc();
+
+    s32 GetCpu();
+    s32 GetGpu();
+    s32 GetPllx();  /* Soc0Bjt0, also used for DRAM/MEM */
+    s32 GetAo();    /* Soc1Bjt0 */
+
+}  // namespace hos::temps

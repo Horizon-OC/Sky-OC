@@ -127,7 +127,7 @@ int main(int argc, char **argv) {
     ipc::kaihen::SetReady(true);
 
     svcSignalEvent(ready);
-
+    
     while (mgr::Running()) {
         if (R_SUCCEEDED(svcWaitSynchronizationSingle(exitEvent, 0))) {
             file::utils::LogLine("HEN requested exit");

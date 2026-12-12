@@ -42,6 +42,8 @@
 
 namespace mgr {
 
+    constexpr std::uint32_t DisplayRefreshRateHz = 60;
+
     bool gRunning = false;
     LockableMutex gContextMutex;
     HocClkContext gContext = {};
@@ -389,10 +391,19 @@ namespace mgr {
         std::uint32_t realHz = 0;
         bool shouldLogFreq = ConfigIntervalTimeout(HocClkConfigValue_FreqLogIntervalMs, ns, &gLastFreqLogNs);
         for (unsigned int module = 0; module < HocClkModule_EnumMax; module++) {
-            realHz = (module == HocClkModule_CPU || module == HocClkModule_GPU || module == HocClkModule_MEM) ? board::GetHz((HocClkModule)module) : 0;
+            const bool isDisplay = module == HocClkModule_Display;
+            if (isDisplay) {
+                realHz = DisplayRefreshRateHz;
+            } else {
+                realHz = (module == HocClkModule_CPU || module == HocClkModule_GPU || module == HocClkModule_MEM) ? board::GetHz((HocClkModule)module) : 0;
+            }
             if (shouldLogFreq) {
-                file::utils::LogLine("[mgr] %s real freq: %u.%u MHz", board::GetModuleName((HocClkModule)module, true), realHz / 1000000,
-                                   realHz / 100000 - realHz / 1000000 * 10);
+                if (isDisplay) {
+                    file::utils::LogLine("[mgr] %s real freq: %u Hz", board::GetModuleName((HocClkModule)module, true), realHz);
+                } else {
+                    file::utils::LogLine("[mgr] %s real freq: %u.%u MHz", board::GetModuleName((HocClkModule)module, true), realHz / 1000000,
+                                       realHz / 100000 - realHz / 1000000 * 10);
+                }
             }
             gContext.realFreqs[module] = realHz;
 

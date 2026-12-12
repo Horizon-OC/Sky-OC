@@ -28,9 +28,8 @@
 #include <hocclk.h>
 #include <max17050.h>
 #include <notification.h>
-#include <pwm.h>
 #include <switch.h>
-#include <tmp451.hpp>
+#include <temps.hpp>
 
 #include "../file/file_utils.hpp"
 #include "../hos/apm_ext.hpp"
@@ -50,7 +49,6 @@ namespace board {
     FuseData fuseData;
     u8 speedoBracket;
     u8 cpuSpeedoBracket;
-    PwmChannelSession iCon;
 
 
     /* TODO: Check for config */
@@ -72,8 +70,8 @@ namespace board {
         rc = max17050Initialize();
         ASSERT_RESULT_OK(rc, "max17050Initialize");
 
-        rc = tmp451Initialize();
-        ASSERT_RESULT_OK(rc, "tmp451Initialize");
+        rc = hos::temps::Initialize();
+        ASSERT_RESULT_OK(rc, "temps::Initialize");
 
         rc = rgltrInitialize();
         ASSERT_RESULT_OK(rc, "rgltrInitialize");
@@ -83,12 +81,7 @@ namespace board {
 
         batteryInfoInitialize();
 
-        Result pwmCheck = 1;
-        if (R_SUCCEEDED(pwmInitialize())) {
-            pwmCheck = pwmOpenSession2(&iCon, 0x3D000001);
-        }
-
-        StartMiscThread(pwmCheck, &iCon);
+        InitializeFan();
     }
 
     void Exit() {
@@ -103,14 +96,12 @@ namespace board {
             tcExit();
         }
 
-        tmp451Exit();
+        hos::temps::Exit();
 
         ExitLoad();
 
-        ExitMiscThread();
+        ExitFan();
 
-        pwmChannelSessionClose(&iCon);
-        pwmExit();
         batteryInfoExit();
     }
 

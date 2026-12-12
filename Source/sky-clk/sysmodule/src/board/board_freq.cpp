@@ -105,7 +105,7 @@ namespace board {
 
     void GetFreqList(HocClkModule module, u32 *outList, u32 maxCount, u32 *outCount) {
         Result rc = 0;
-        PcvClockRatesListType type;
+        PcvClockRatesListType type = PcvClockRatesListType_Invalid;
         s32 tmpInMaxCount = maxCount;
         s32 tmpOutCount = 0;
 

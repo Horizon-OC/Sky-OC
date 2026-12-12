@@ -77,6 +77,10 @@ namespace board {
     namespace {
         RgltrSession rgltrGpuSession;
         RgltrSession rgltrCpuSession;
+        RgltrSession rgltrSocSession;
+        RgltrSession rgltrVdd2Session;
+        RgltrSession rgltrVddqSession;
+
     }
 
     void OpenVoltageSessions() {
@@ -84,11 +88,22 @@ namespace board {
         ASSERT_RESULT_OK(rc, "rgltrOpenSession");
         rc = rgltrOpenSession(&rgltrGpuSession, PcvPowerDomainId_Da9092_Gpu);
         ASSERT_RESULT_OK(rc, "rgltrOpenSession");
+        rc = rgltrOpenSession(&rgltrSocSession, (PowerDomainId)0x3a00000b);
+        ASSERT_RESULT_OK(rc, "rgltrOpenSession");
+        rc = rgltrOpenSession(&rgltrVdd2Session, (PowerDomainId)0x3a000405);
+        ASSERT_RESULT_OK(rc, "rgltrOpenSession");
+        rc = rgltrOpenSession(&rgltrVddqSession, (PowerDomainId)0x3a000406);
+        ASSERT_RESULT_OK(rc, "rgltrOpenSession");
+
     }
 
     void CloseVoltageSessions() {
         rgltrCloseSession(&rgltrCpuSession);
         rgltrCloseSession(&rgltrGpuSession);
+        rgltrCloseSession(&rgltrSocSession);
+        rgltrCloseSession(&rgltrVdd2Session);
+        rgltrCloseSession(&rgltrVddqSession);
+
     }
 
     u32 GetVoltage(HocClkVoltage voltage) {
@@ -96,7 +111,11 @@ namespace board {
         BatteryChargeInfo info;
         switch (voltage) {
             case HocClkVoltage_SOC:
+                rgltrGetVoltage(&rgltrSocSession, &out);
+                break;
             case HocClkVoltage_EMCVDD2:
+                rgltrGetVoltage(&rgltrVdd2Session, &out);
+                break;
             case HocClkVoltage_CPU:
                 rgltrGetVoltage(&rgltrCpuSession, &out);
                 break;
@@ -104,6 +123,8 @@ namespace board {
                 rgltrGetVoltage(&rgltrGpuSession, &out);
                 break;
             case HocClkVoltage_EMCVDDQ:
+                rgltrGetVoltage(&rgltrVddqSession, &out);
+                break;
             case HocClkVoltage_Display:
                 break;
             case HocClkVoltage_Battery:

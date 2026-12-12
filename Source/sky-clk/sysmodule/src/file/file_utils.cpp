@@ -237,7 +237,7 @@ namespace file::utils {
             }
             g_has_initialized = true;
 
-            LogLine("=== hoc-clk " TARGET_VERSION " ===");
+            LogLine("=== hoc-clk " TARGET_VERSION " (built " __DATE__ " " __TIME__ ") ===");
             LogLine("by m4xw, natinusala, p-sam, Souldbminer, Lightos_ and Dominatorul");
         }
 

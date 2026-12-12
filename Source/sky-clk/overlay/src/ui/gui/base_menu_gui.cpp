@@ -119,7 +119,7 @@ void BaseMenuGui::preDraw(tsl::gfx::Renderer *renderer) {
 
     renderer->drawString(displayStrings[28], false, positions[2], y, SMALL_TEXT_SIZE, tempColors[HocClkThermalSensor_CPU]);  // CPU Real Temp
     renderer->drawString(displayStrings[29], false, positions[3], y, SMALL_TEXT_SIZE, tempColors[HocClkThermalSensor_GPU]);  // GPU Real Temp
-    renderer->drawString(displayStrings[30], false, positions[4], y, SMALL_TEXT_SIZE, tempColors[HocClkThermalSensor_MEM]);  // RAM Real Temp
+    renderer->drawString(displayStrings[30], false, positions[4], y, SMALL_TEXT_SIZE, tempColors[HocClkThermalSensor_MEM]);  // MEM Real Temp (DRAM/PLLX)
 
     // === REAL FREQUENCIES ===
 
@@ -134,7 +134,6 @@ void BaseMenuGui::preDraw(tsl::gfx::Renderer *renderer) {
 
     renderer->drawString(displayStrings[19], false, positions[2], y, SMALL_TEXT_SIZE, tsl::infoTextColor);  // CPU Usage
     renderer->drawString(displayStrings[17], false, positions[3], y, SMALL_TEXT_SIZE, tsl::infoTextColor);  // GPU Usage
-    renderer->drawString(displayStrings[18], false, positions[4], y, SMALL_TEXT_SIZE, tsl::infoTextColor);  // RAM Usage
 
     y += 22;  // Direct assignment (169 + 22)
 
@@ -240,8 +239,8 @@ void BaseMenuGui::refresh() {
     sprintf(displayStrings[8], "%.1f mV", context->voltages[HocClkVoltage_CPU] / 1000.0);
     sprintf(displayStrings[9], "%.1f mV", context->voltages[HocClkVoltage_GPU] / 1000.0);
 
-    // RAM rail readout needs the removed PMIC driver: always N/A for now.
-    strcpy(displayStrings[10], "N/A");
+    sprintf(displayStrings[10], "%u/%u mV", context->voltages[HocClkVoltage_EMCVDD2] / 1000U,
+            context->voltages[HocClkVoltage_EMCVDDQ] / 1000U);
 
     // Temperatures and pre-compute colors
     u32 millis = context->temps[HocClkThermalSensor_SOC];  // SOC
@@ -264,7 +263,6 @@ void BaseMenuGui::refresh() {
     sprintf(displayStrings[16], "%d mW", context->power[1]);  // Avg
 
     sprintf(displayStrings[17], "%u%%", context->partLoad[HocClkPartLoad_GPU] / 10);
-    sprintf(displayStrings[18], "%u%%", context->partLoad[HocClkPartLoad_EMC] / 10);
     sprintf(displayStrings[19], "%u%%", context->partLoad[HocClkPartLoad_CPUMax] / 10);
 
     millis = context->temps[HocClkThermalSensor_Battery];  // Battery

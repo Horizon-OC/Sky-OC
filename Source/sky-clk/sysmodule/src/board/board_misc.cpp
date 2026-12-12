@@ -24,48 +24,39 @@
  * --------------------------------------------------------------------------
  */
 
-#include <cmath>
-#include <pwm.h>
 #include <switch.h>
 
 namespace board {
 
-    Thread miscThread;
-    u8 fanLevel = 0;
-    PwmChannelSession *_iCon;
+    namespace {
+        constexpr u32 FanDeviceCode = 0x3D000001u;
 
-    void MiscThreadFunc(void *pwmCheckPtr) {
-        Result pwmCheck = *static_cast<Result *>(pwmCheckPtr);
-        double temp = 0;
-        double rotationDuty = 0;
+        FanController fanController;
+        bool fanOpen = false;
+    }  // namespace
 
-        while (true) {
-            if (R_SUCCEEDED(pwmCheck)) {
-                if (R_SUCCEEDED(pwmChannelSessionGetDutyCycle(_iCon, &temp))) {
-                    temp *= 10;
-                    temp = trunc(temp);
-                    temp /= 10;
-                    rotationDuty = 100.0 - temp;
-                }
-            }
-
-            fanLevel = static_cast<u8>(rotationDuty);
-            svcSleepThread(300'000'000);
+    void InitializeFan() {
+        if (R_SUCCEEDED(fanInitialize())) {
+            fanOpen = R_SUCCEEDED(fanOpenController(&fanController, FanDeviceCode));
         }
     }
 
+    void ExitFan() {
+        if (fanOpen) {
+            fanControllerClose(&fanController);
+            fanOpen = false;
+        }
+        fanExit();
+    }
+
     u8 GetFanLevel() {
-        return fanLevel;
-    }
+        float level = 0.0f;
+        if (!fanOpen || R_FAILED(fanControllerGetRotationSpeedLevel(&fanController, &level)))
+            return 255;
 
-    void StartMiscThread(Result pwmCheck, PwmChannelSession *iCon) {
-        _iCon = iCon;
-        threadCreate(&miscThread, MiscThreadFunc, &pwmCheck, NULL, 0x1000, 0x10, 3);
-        threadStart(&miscThread);
-    }
-
-    void ExitMiscThread() {
-        threadClose(&miscThread);
+        if (level < 0.0f) level = 0.0f;
+        if (level > 1.0f) level = 1.0f;
+        return static_cast<u8>(level * 100.0f);
     }
 
 }  // namespace board

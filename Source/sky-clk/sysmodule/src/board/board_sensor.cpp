@@ -28,9 +28,8 @@
 #include <cmath>
 #include <hocclk.h>
 #include <max17050.h>
-#include <pwm.h>
 #include <switch.h>
-#include <tmp451.hpp>
+#include <temps.hpp>
 
 #include "../file/config.hpp"
 #include "../hos/apm_ext.hpp"
@@ -46,11 +45,11 @@ namespace board {
 
         switch (sensor) {
             case HocClkThermalSensor_SOC: {
-                millis = tmp451TempSoc();
+                millis = hos::temps::GetSoc();
                 break;
             }
             case HocClkThermalSensor_PCB: {
-                millis = tmp451TempPcb();
+                millis = hos::temps::GetPcb();
                 break;
             }
             case HocClkThermalSensor_Skin: {
@@ -70,13 +69,25 @@ namespace board {
                 millis = 50000;
                 break;
             }
-            case HocClkThermalSensor_BQ24193:
-            case HocClkThermalSensor_CPU:
-            case HocClkThermalSensor_GPU:
+            case HocClkThermalSensor_CPU: {
+                millis = hos::temps::GetCpu();
+                break;
+            }
+            case HocClkThermalSensor_GPU: {
+                millis = hos::temps::GetGpu();
+                break;
+            }
             case HocClkThermalSensor_MEM:
             case HocClkThermalSensor_PLLX:
-            case HocClkThermalSensor_AO:
-            case HocClkThermalSensor_DRAM:
+            case HocClkThermalSensor_DRAM: {
+                millis = hos::temps::GetPllx();
+                break;
+            }
+            case HocClkThermalSensor_AO: {
+                millis = hos::temps::GetAo();
+                break;
+            }
+            case HocClkThermalSensor_BQ24193:
                 break;
             default: {
                 ASSERT_ENUM_VALID(HocClkThermalSensor, sensor);

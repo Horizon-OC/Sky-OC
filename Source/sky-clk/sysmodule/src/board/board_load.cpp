@@ -20,6 +20,7 @@
 #include <minIni.h>
 #include <switch.h>
 
+#include <algorithm>
 #include <atomic>
 
 #include "../file/errors.hpp"
@@ -87,13 +88,68 @@ namespace board {
             nvdrvS2Close(gpuCtrlFd);
             nvdrvS2Exit();
         }
+
+        constexpr u64 CpuSamplePeriodNs = 500'000'000;
+
+        Thread cpuLoadThread;
+        bool cpuLoadThreadRunning = false;
+        std::atomic<bool> cpuLoadExit{false};
+        std::atomic<u32> cpuLoad{0}; /* per mille */
+
+        void CpuLoadThreadFunc(void *) {
+            while (!cpuLoadExit.load(std::memory_order_relaxed)) {
+                u64 idleBefore = 0, idleAfter = 0;
+                svcGetInfo(&idleBefore, InfoType_IdleTickCount, INVALID_HANDLE, -1);
+                const u64 tickBefore = armGetSystemTick();
+                svcSleepThread(CpuSamplePeriodNs);
+                const u64 tickAfter = armGetSystemTick();
+                svcGetInfo(&idleAfter, InfoType_IdleTickCount, INVALID_HANDLE, -1);
+
+                const u64 total = tickAfter - tickBefore;
+                const u64 idle = idleAfter - idleBefore;
+                if (total == 0)
+                    continue;
+
+                const double busy = 1.0 - (static_cast<double>(idle) / static_cast<double>(total));
+                cpuLoad.store(static_cast<u32>(std::clamp(busy * 1000.0, 0.0, 1000.0)), std::memory_order_relaxed);
+            }
+        }
+
+        void StartCpuLoad() {
+            u64 coreMask = 0;
+            s32 core = 0;
+            if (R_SUCCEEDED(svcGetInfo(&coreMask, InfoType_CoreMask, CUR_PROCESS_HANDLE, 0)) && coreMask != 0)
+                core = __builtin_ctzll(coreMask);
+
+            cpuLoadExit.store(false, std::memory_order_relaxed);
+            Result rc = threadCreate(&cpuLoadThread, CpuLoadThreadFunc, nullptr, nullptr, 0x1000, 0x20, core);
+            ASSERT_RESULT_OK(rc, "threadCreate");
+
+            rc = threadStart(&cpuLoadThread);
+            ASSERT_RESULT_OK(rc, "threadStart");
+
+            cpuLoadThreadRunning = true;
+        }
+
+        void ExitCpuLoad() {
+            if (!cpuLoadThreadRunning) {
+                return;
+            }
+
+            cpuLoadExit.store(true, std::memory_order_relaxed);
+            threadWaitForExit(&cpuLoadThread);
+            threadClose(&cpuLoadThread);
+            cpuLoadThreadRunning = false;
+        }
     }  // namespace
 
     void StartLoad() {
         StartGpuLoad();
+        StartCpuLoad();
     }
 
     void ExitLoad() {
+        ExitCpuLoad();
         ExitGpuLoad();
     }
 
@@ -102,7 +158,7 @@ namespace board {
             case HocClkPartLoad_GPU:
                 return gpuLoad.load(std::memory_order_relaxed);
             case HocClkPartLoad_CPUMax:
-                return 0;
+                return cpuLoad.load(std::memory_order_relaxed);
             case HocClkPartLoad_BAT: {
                 BatteryChargeInfo info;
                 batteryInfoGetChargeInfo(&info);

@@ -27,13 +27,12 @@
 #pragma once
 
 #include <hocclk.h>
-#include <pwm.h>
 #include <switch.h>
 
 namespace board {
 
-    void StartMiscThread(Result pwmCheck, PwmChannelSession *iCon);
-    void ExitMiscThread();
+    void InitializeFan();
+    void ExitFan();
     u8 GetFanLevel();
 
 }  // namespace board
