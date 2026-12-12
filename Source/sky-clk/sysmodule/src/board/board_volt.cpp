@@ -83,6 +83,13 @@ namespace board {
 
     }
 
+    [[maybe_unused]] static Result RequestVoltageForced(RgltrSession *session, u32 microvolt) {
+        Result rc = rgltrRequestVoltage(session, microvolt + 5'000, microvolt + 5'000);
+        if (R_FAILED(rc))
+            return rc;
+        return rgltrRequestVoltage(session, microvolt, microvolt);
+    }
+
     void OpenVoltageSessions() {
         Result rc = rgltrOpenSession(&rgltrCpuSession, PcvPowerDomainId_Da9092_Cpu);
         ASSERT_RESULT_OK(rc, "rgltrOpenSession");
@@ -120,6 +127,7 @@ namespace board {
                 rgltrGetVoltage(&rgltrCpuSession, &out);
                 break;
             case SkyClkVoltage_GPU:
+                // RequestVoltageForced(&rgltrGpuSession, 750'000);
                 rgltrGetVoltage(&rgltrGpuSession, &out);
                 break;
             case SkyClkVoltage_EMCVDDQ:
