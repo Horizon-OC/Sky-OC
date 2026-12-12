@@ -31,7 +31,7 @@
 #include "board.h"
 #include "clock_manager.h"
 
-#define SKYCLK_IPC_API_VERSION 3
+#define SKYCLK_IPC_API_VERSION 4
 #define SKYCLK_IPC_SERVICE_NAME "hoc:clk"
 
 enum SkyClkIpcCmd
@@ -46,7 +46,14 @@ enum SkyClkIpcCmd
     SkyClkIpcCmd_SetEnabled = 7,
     SkyClkIpcCmd_SetOverride = 8,
     SkyClkIpcCmd_GetFreqList = 9,
+    SkyClkIpcCmd_GetConfigValues = 10,
+    SkyClkIpcCmd_SetConfigValues = 11,
 };
+
+/* The config values are moved SKYCLK_CONFIG_CHUNK_MAX at a time, so each request
+ * and reply fits in one 64 byte kaiHEN message. Values are addressed by
+ * SkyClkConfigValue index: a request covers [start, start + count). */
+#define SKYCLK_CONFIG_CHUNK_MAX 5
 
 typedef struct
 {
@@ -66,3 +73,17 @@ typedef struct
     uint32_t maxCount;
 } SkyClkIpc_GetFreqList_Args;
 
+/* Reply: uint64_t values[count]. */
+typedef struct
+{
+    uint32_t start;
+    uint32_t count;
+} SkyClkIpc_GetConfigValues_Args;
+
+/* Every value is validated before any is applied; invalid input changes nothing. */
+typedef struct
+{
+    uint32_t start;
+    uint32_t count;
+    uint64_t values[SKYCLK_CONFIG_CHUNK_MAX];
+} SkyClkIpc_SetConfigValues_Args;

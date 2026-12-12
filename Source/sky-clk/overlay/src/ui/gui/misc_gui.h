@@ -19,13 +19,16 @@
 #include <string>
 
 #include "base_menu_gui.h"
+#include "value_choice_gui.h"
 
-/* Settings page. The config payloads and KIP were removed for Switch 2, so this
- * page only shows what the plugin still reports. */
 class MiscGui : public BaseMenuGui {
     public:
     MiscGui();
     ~MiscGui();
     void listUI() override;
     std::string getJumpToItemName() override;
+
+    protected:
+    void addConfigToggle(SkyClkConfigValue configVal, const u64 *values);
+    void addConfigButton(SkyClkConfigValue configVal, const char *label, const ValueRange &range, const u64 *values);
 };

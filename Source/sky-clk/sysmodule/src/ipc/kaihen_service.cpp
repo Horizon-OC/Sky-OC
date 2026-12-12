@@ -238,12 +238,14 @@ namespace ipc::kaihen {
                 case SkyClkIpcCmd_Exit:
                 case SkyClkIpcCmd_GetProfileCount:
                 case SkyClkIpcCmd_SetEnabled:
-                case SkyClkIpcCmd_SetOverride: {
+                case SkyClkIpcCmd_SetOverride:
+                case SkyClkIpcCmd_GetConfigValues:
+                case SkyClkIpcCmd_SetConfigValues: {
                     size_t outSize = 0;
                     Result rc = compat::Execute(command_id, input, input_size, output, SKYCLK_KAIHEN_MSG_MAX, &outSize);
                     if (R_SUCCEEDED(rc)) {
-                        if (command_id == SkyClkIpcCmd_GetVersionString) {
-                            /* The client reads a fixed 64-byte reply for the string. */
+                        if (command_id == SkyClkIpcCmd_GetVersionString || command_id == SkyClkIpcCmd_GetConfigValues) {
+                            /* The client reads a fixed 64-byte reply for these. */
                             memset((u8 *)output + outSize, 0, SKYCLK_KAIHEN_MSG_MAX - outSize);
                             outSize = SKYCLK_KAIHEN_MSG_MAX;
                         }

@@ -24,7 +24,7 @@
  * (ipc.h) keep their meaning:
  *
  *   - Direct commands (GetApiVersion, GetVersionString, Exit, GetProfileCount,
- *     SetEnabled, SetOverride) send their legacy input and get their legacy
+ *     SetEnabled, SetOverride, GetConfigValues, SetConfigValues) send their legacy input and get their legacy
  *     output in one call.
  *   - Staged commands (GetCurrentContext, GetProfiles, GetFreqList,
  *     SetProfiles) move more than 64 bytes. They run through a staging slot:
@@ -122,3 +122,5 @@ SKYCLK_KAIHEN_ASSERT(sizeof(SkyClkKaihenWriteChunk_Args) == SKYCLK_KAIHEN_MSG_MA
 SKYCLK_KAIHEN_ASSERT(sizeof(SkyClkContext) <= SKYCLK_KAIHEN_STAGE_MAX, "slot must hold SkyClkContext");
 SKYCLK_KAIHEN_ASSERT(sizeof(SkyClkIpc_SetProfiles_Args) <= SKYCLK_KAIHEN_STAGE_MAX, "slot must hold SetProfiles args");
 SKYCLK_KAIHEN_ASSERT((1 + SKYCLK_FREQ_LIST_MAX) * sizeof(uint32_t) <= SKYCLK_KAIHEN_STAGE_MAX, "slot must hold the freq list reply");
+SKYCLK_KAIHEN_ASSERT(sizeof(SkyClkIpc_SetConfigValues_Args) <= SKYCLK_KAIHEN_MSG_MAX, "SetConfigValues request must fit one message");
+SKYCLK_KAIHEN_ASSERT(SKYCLK_CONFIG_CHUNK_MAX * sizeof(uint64_t) <= SKYCLK_KAIHEN_MSG_MAX, "GetConfigValues reply must fit one message");

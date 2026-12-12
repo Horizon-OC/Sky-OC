@@ -47,6 +47,11 @@ namespace ipc::compat {
             return true;
         }
 
+        bool ValidConfigRange(std::uint32_t start, std::uint32_t count) {
+            return count > 0 && count <= SKYCLK_CONFIG_CHUNK_MAX && start < SkyClkConfigValue_EnumMax &&
+                   count <= SkyClkConfigValue_EnumMax - start;
+        }
+
     }  // namespace
 
     Result Execute(u32 cmd, const void *in, size_t inSize, void *out, size_t outCap, size_t *outSize) {
@@ -149,6 +154,39 @@ namespace ipc::compat {
                 reply[0] = count;
                 memcpy(&reply[1], list, count * sizeof(std::uint32_t));
                 return Reply(out, outCap, outSize, reply, (1 + count) * sizeof(std::uint32_t));
+            }
+
+            case SkyClkIpcCmd_GetConfigValues: {
+                SkyClkIpc_GetConfigValues_Args args = {};
+                if (!ReadArg(in, inSize, &args) || !ValidConfigRange(args.start, args.count)) {
+                    return SKYCLK_ERROR(Generic);
+                }
+
+                std::uint64_t values[SKYCLK_CONFIG_CHUNK_MAX] = {};
+                for (std::uint32_t i = 0; i < args.count; i++) {
+                    values[i] = file::config::GetConfigValue((SkyClkConfigValue)(args.start + i));
+                }
+                return Reply(out, outCap, outSize, values, args.count * sizeof(std::uint64_t));
+            }
+
+            case SkyClkIpcCmd_SetConfigValues: {
+                SkyClkIpc_SetConfigValues_Args args = {};
+                if (!ReadArg(in, inSize, &args) || !ValidConfigRange(args.start, args.count)) {
+                    return SKYCLK_ERROR(Generic);
+                }
+
+                /* Validate everything first so a bad value leaves the config untouched. */
+                for (std::uint32_t i = 0; i < args.count; i++) {
+                    if (!skyclkValidConfigValue((SkyClkConfigValue)(args.start + i), args.values[i])) {
+                        return SKYCLK_ERROR(Generic);
+                    }
+                }
+                for (std::uint32_t i = 0; i < args.count; i++) {
+                    if (!file::config::SetConfigValue((SkyClkConfigValue)(args.start + i), args.values[i], true)) {
+                        return SKYCLK_ERROR(ConfigSaveFailed);
+                    }
+                }
+                return 0;
             }
 
             default:

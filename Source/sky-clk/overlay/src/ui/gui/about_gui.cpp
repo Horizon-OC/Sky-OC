@@ -75,6 +75,22 @@ void AboutGui::listUI()
         new tsl::elm::CategoryHeader("General Info")
     );
 
+    char version[64] = {};
+    if (R_SUCCEEDED(skyclkIpcGetVersionString(version, sizeof(version)))) {
+        tsl::elm::ListItem *versionItem = new tsl::elm::ListItem("Plugin version:");
+        versionItem->setValue(version);
+        this->listElement->addItem(versionItem);
+    }
+
+    u32 apiVersion = 0;
+    if (R_SUCCEEDED(skyclkIpcGetAPIVersion(&apiVersion))) {
+        char apiBuf[16];
+        snprintf(apiBuf, sizeof(apiBuf), "%u", apiVersion);
+        tsl::elm::ListItem *apiItem = new tsl::elm::ListItem("API version:");
+        apiItem->setValue(apiBuf);
+        this->listElement->addItem(apiItem);
+    }
+
     creditsItem = new tsl::elm::ListItem("Credits");
     creditsItem->setClickListener([](u64 keys) {
         if (keys & HidNpadButton_A) {

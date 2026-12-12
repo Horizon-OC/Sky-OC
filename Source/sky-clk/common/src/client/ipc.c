@@ -267,3 +267,46 @@ Result skyclkIpcGetFreqList(SkyClkModule module, u32* list, u32 maxCount, u32* o
     *outCount = count;
     return 0;
 }
+
+Result skyclkIpcGetConfigValues(u64 out_values[SkyClkConfigValue_EnumMax])
+{
+    for (u32 start = 0; start < SkyClkConfigValue_EnumMax; start += SKYCLK_CONFIG_CHUNK_MAX)
+    {
+        u32 count = SkyClkConfigValue_EnumMax - start;
+        if (count > SKYCLK_CONFIG_CHUNK_MAX)
+            count = SKYCLK_CONFIG_CHUNK_MAX;
+
+        SkyClkIpc_GetConfigValues_Args args = { start, count };
+        SkyClkKaihenMsg msg;
+        Result rc = serviceDispatchInOut(&g_skyclkSrv, SkyClkIpcCmd_GetConfigValues, args, msg);
+        if (R_FAILED(rc))
+            return rc;
+
+        memcpy(&out_values[start], msg.bytes, count * sizeof(u64));
+    }
+    return 0;
+}
+
+Result skyclkIpcSetConfigValues(SkyClkConfigValue first, const u64* values, u32 count)
+{
+    if ((u32)first >= SkyClkConfigValue_EnumMax || count > SkyClkConfigValue_EnumMax - (u32)first)
+        return SKYCLK_CLIENT_BAD_INPUT;
+
+    for (u32 done = 0; done < count; done += SKYCLK_CONFIG_CHUNK_MAX)
+    {
+        u32 n = count - done;
+        if (n > SKYCLK_CONFIG_CHUNK_MAX)
+            n = SKYCLK_CONFIG_CHUNK_MAX;
+
+        SkyClkIpc_SetConfigValues_Args args;
+        memset(&args, 0, sizeof(args));
+        args.start = (u32)first + done;
+        args.count = n;
+        memcpy(args.values, &values[done], n * sizeof(u64));
+
+        Result rc = serviceDispatchIn(&g_skyclkSrv, SkyClkIpcCmd_SetConfigValues, args);
+        if (R_FAILED(rc))
+            return rc;
+    }
+    return 0;
+}

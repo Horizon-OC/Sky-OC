@@ -65,21 +65,32 @@ namespace mgr {
     }
 
     std::uint32_t GetMaxAllowedHz(SkyClkModule module, SkyClkProfile profile) {
-        // if (file::config::GetConfigValue(SkyClkConfigValue_UncappedClocks)) {
-            return ~0;  // Integer limit, uncapped clocks ON
-        // } else {
-        //     if (module == SkyClkModule_GPU) {
-        //         /* Stock GPU caps (undervolt step 0, no KIP). */
-        //         if (profile < SkyClkProfile_HandheldCharging) {
-        //             return 614400000;
-        //         } else if (profile <= SkyClkProfile_HandheldChargingUSB) {
-        //             return 844800000;
-        //         }
-        //     } else if (module == SkyClkModule_CPU) {
-        //         return ~0;
-        //     }
-        // }
-        // return 0;
+        constexpr std::uint32_t Uncapped = ~0u;
+
+        if (file::config::GetConfigValue(SkyClkConfigValue_UncappedClocks)) {
+            return Uncapped;
+        }
+
+        switch (profile) {
+            case SkyClkProfile_Handheld:
+                /* On battery */
+                if (module == SkyClkModule_GPU) {
+                    return 612000000;
+                }
+                if (module == SkyClkModule_CPU) {
+                    return 1523200000;
+                }
+                break;
+            case SkyClkProfile_HandheldCharging:
+            case SkyClkProfile_HandheldChargingUSB:
+                if (module == SkyClkModule_GPU) {
+                    return 816000000;
+                }
+                break;
+            default:
+                break;
+        }
+        return Uncapped;
     }
 
     std::uint32_t GetNearestHz(SkyClkModule module, std::uint32_t inHz, std::uint32_t maxHz) {

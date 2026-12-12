@@ -47,6 +47,15 @@ Result skyclkIpcGetProfiles(u64 tid, SkyClkTitleProfileList* out_profiles);
 Result skyclkIpcSetProfiles(u64 tid, SkyClkTitleProfileList* profiles);
 Result skyclkIpcGetFreqList(SkyClkModule module, u32* list, u32 maxCount, u32* outCount);
 
+/* Config values are moved SKYCLK_CONFIG_CHUNK_MAX at a time; these loop over the chunks. */
+Result skyclkIpcGetConfigValues(u64 out_values[SkyClkConfigValue_EnumMax]);
+Result skyclkIpcSetConfigValues(SkyClkConfigValue first, const u64* values, u32 count);
+
+static inline Result skyclkIpcSetConfigValue(SkyClkConfigValue val, u64 value)
+{
+    return skyclkIpcSetConfigValues(val, &value, 1);
+}
+
 static inline Result skyclkIpcRemoveOverride(SkyClkModule module)
 {
     return skyclkIpcSetOverride(module, 0);
