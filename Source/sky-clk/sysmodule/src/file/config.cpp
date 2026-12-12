@@ -27,6 +27,7 @@
 #include <algorithm>
 #include <atomic>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <ctime>
 #include <map>
@@ -56,6 +57,7 @@ namespace file::config {
         std::string gProfilesDir;
         std::string gLegacyPath;
         time_t gSettingsMtime = 0;
+        bool gSettingsSeen = false;
         std::atomic_bool gEnabled{ false };
         std::uint32_t gOverrideFreqs[SkyClkModule_EnumMax];
         std::map<std::tuple<std::uint64_t, SkyClkProfile, SkyClkModule>, std::uint32_t> gProfileMHzMap;
@@ -181,6 +183,14 @@ namespace file::config {
             }
         }
 
+        void PersistSettingsLocked() {
+            for (unsigned int i = 0; i < SkyClkConfigValue_EnumMax; i++) {
+                std::string value = std::to_string(configValues[i]);
+                ini_puts(CONFIG_VAL_SECTION, skyclkFormatConfigValue((SkyClkConfigValue)i, false), value.c_str(), gSettingsPath.c_str());
+            }
+            gSettingsMtime = CheckFileMtime(gSettingsPath.c_str());
+        }
+
         void LoadSettings() {
             file::utils::LogLine("[cfg] Reading %s", gSettingsPath.c_str());
             gSettingsMtime = CheckFileMtime(gSettingsPath.c_str());
@@ -188,6 +198,7 @@ namespace file::config {
                 file::utils::LogLine("[cfg] Settings file not found, using defaults");
                 return;
             }
+            gSettingsSeen = true;
             if (!ini_browse(&BrowseSettingsIni, nullptr, gSettingsPath.c_str())) {
                 file::utils::LogLine("[cfg] Error loading settings file");
             }
@@ -267,10 +278,19 @@ namespace file::config {
 
         void Load() {
             gLoaded = false;
+            std::uint64_t previous[SkyClkConfigValue_EnumMax];
+            memcpy(previous, configValues, sizeof(previous));
+
             for (unsigned int i = 0; i < SkyClkConfigValue_EnumMax; i++) {
                 configValues[i] = skyclkDefaultConfigValue((SkyClkConfigValue)i);
             }
             LoadSettings();
+
+            if (!gSettingsMtime && gSettingsSeen) {
+                file::utils::LogLine("[cfg] Settings file vanished, restoring values from memory");
+                memcpy(configValues, previous, sizeof(previous));
+                PersistSettingsLocked();
+            }
             gLoaded = true;
         }
 
@@ -664,23 +684,8 @@ namespace file::config {
 
         std::uint64_t defaultValue = skyclkDefaultConfigValue(kval);
 
-        std::vector<const char *> iniKeys;
-        std::vector<std::string> iniValues;
-        iniKeys.reserve(2);
-        iniValues.reserve(1);
-
-        iniKeys.push_back(skyclkFormatConfigValue(kval, false));
-        iniValues.push_back("");
-        iniKeys.push_back(NULL);
-
-        std::vector<const char *> valuePointers;
-        valuePointers.reserve(iniValues.size() + 1);
-        for (const auto &val : iniValues) {
-            valuePointers.push_back(val.c_str());
-        }
-        valuePointers.push_back(NULL);
-
-        if (!ini_putsection(CONFIG_VAL_SECTION, iniKeys.data(), valuePointers.data(), gSettingsPath.c_str())) {
+        /* ini_puts replaces only this key; ini_putsection would rewrite the whole [Config] section and drop the others. */
+        if (!ini_puts(CONFIG_VAL_SECTION, skyclkFormatConfigValue(kval, false), std::to_string(defaultValue).c_str(), gSettingsPath.c_str())) {
             file::utils::LogLine("[cfg] Failed to reset config value %u in INI", kval);
             return false;
         }
@@ -702,23 +707,25 @@ namespace file::config {
 
         std::scoped_lock lock{ gConfigMutex };
 
-        std::vector<const char *> iniKeys;
-        std::vector<std::string> iniValues;
-        iniKeys.reserve(2);
-        iniValues.reserve(1);
-
-        iniKeys.push_back(skyclkFormatConfigValue(kval, false));
-        iniValues.push_back(std::to_string(value));
-        iniKeys.push_back(NULL);
-
-        std::vector<const char *> valuePointers;
-        valuePointers.reserve(2);
-        valuePointers.push_back(iniValues[0].c_str());
-        valuePointers.push_back(NULL);
-
-        if (!ini_putsection(CONFIG_VAL_SECTION, iniKeys.data(), valuePointers.data(), gSettingsPath.c_str())) {
+        if (!ini_puts(CONFIG_VAL_SECTION, skyclkFormatConfigValue(kval, false), std::to_string(value).c_str(), gSettingsPath.c_str())) {
             return false;
         }
+
+        const char *key = skyclkFormatConfigValue(kval, false);
+        bool verified = false;
+        for (int attempt = 0; attempt < 2 && !verified; attempt++) {
+            char check[32] = {};
+            ini_gets(CONFIG_VAL_SECTION, key, "", check, sizeof(check), gSettingsPath.c_str());
+            verified = (std::strtoull(check, NULL, 0) == value);
+            if (!verified) {
+                ini_puts(CONFIG_VAL_SECTION, key, std::to_string(value).c_str(), gSettingsPath.c_str());
+            }
+        }
+    
+        if (!verified) {
+            return false;
+        }
+        gSettingsSeen = true;
 
         if (immediate) {
             configValues[kval] = value;
