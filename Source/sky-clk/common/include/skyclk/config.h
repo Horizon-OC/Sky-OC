@@ -30,6 +30,9 @@
 #include <stdint.h>
 #include <stddef.h>
 #include "board.h"
+#define SKYCLK_GPU_VOLT_COUNT 13
+#define SKYCLK_GPU_VOLT_MAX_MV 850
+
 typedef enum {
     SkyClkConfigValue_PollingIntervalMs = 0,
     SkyClkConfigValue_TempLogIntervalMs,
@@ -50,6 +53,21 @@ typedef enum {
 
     SkyClkConfigValue_FileLogging,
     SkyClkConfigValue_UartLogging,
+
+    /* GPU voltage per frequency in mV; 0 = auto (stock). Keep contiguous. */
+    SkyClkConfigValue_GpuVolt_306,
+    SkyClkConfigValue_GpuVolt_408,
+    SkyClkConfigValue_GpuVolt_510,
+    SkyClkConfigValue_GpuVolt_561,
+    SkyClkConfigValue_GpuVolt_612,
+    SkyClkConfigValue_GpuVolt_714,
+    SkyClkConfigValue_GpuVolt_816,
+    SkyClkConfigValue_GpuVolt_918,
+    SkyClkConfigValue_GpuVolt_1007,
+    SkyClkConfigValue_GpuVolt_1109,
+    SkyClkConfigValue_GpuVolt_1211,
+    SkyClkConfigValue_GpuVolt_1313,
+    SkyClkConfigValue_GpuVolt_1389,
     SkyClkConfigValue_EnumMax,
 } SkyClkConfigValue;
 
@@ -89,6 +107,32 @@ static inline const char* skyclkFormatConfigValue(SkyClkConfigValue val, bool pr
             return pretty ? "File Logging" : "file_logging";
         case SkyClkConfigValue_UartLogging:
             return pretty ? "UART Logging" : "uart_logging";
+        case SkyClkConfigValue_GpuVolt_306:
+            return pretty ? "GPU 306 MHz Voltage" : "gpu_volt_306";
+        case SkyClkConfigValue_GpuVolt_408:
+            return pretty ? "GPU 408 MHz Voltage" : "gpu_volt_408";
+        case SkyClkConfigValue_GpuVolt_510:
+            return pretty ? "GPU 510 MHz Voltage" : "gpu_volt_510";
+        case SkyClkConfigValue_GpuVolt_561:
+            return pretty ? "GPU 561 MHz Voltage" : "gpu_volt_561";
+        case SkyClkConfigValue_GpuVolt_612:
+            return pretty ? "GPU 612 MHz Voltage" : "gpu_volt_612";
+        case SkyClkConfigValue_GpuVolt_714:
+            return pretty ? "GPU 714 MHz Voltage" : "gpu_volt_714";
+        case SkyClkConfigValue_GpuVolt_816:
+            return pretty ? "GPU 816 MHz Voltage" : "gpu_volt_816";
+        case SkyClkConfigValue_GpuVolt_918:
+            return pretty ? "GPU 918 MHz Voltage" : "gpu_volt_918";
+        case SkyClkConfigValue_GpuVolt_1007:
+            return pretty ? "GPU 1007 MHz Voltage" : "gpu_volt_1007";
+        case SkyClkConfigValue_GpuVolt_1109:
+            return pretty ? "GPU 1109 MHz Voltage" : "gpu_volt_1109";
+        case SkyClkConfigValue_GpuVolt_1211:
+            return pretty ? "GPU 1211 MHz Voltage" : "gpu_volt_1211";
+        case SkyClkConfigValue_GpuVolt_1313:
+            return pretty ? "GPU 1313 MHz Voltage" : "gpu_volt_1313";
+        case SkyClkConfigValue_GpuVolt_1389:
+            return pretty ? "GPU 1389 MHz Voltage" : "gpu_volt_1389";
         default:
             return pretty ? "[cfg] no enum format string" : "err_no_format_string";
     }
@@ -144,6 +188,21 @@ static inline uint64_t skyclkValidConfigValue(SkyClkConfigValue val, uint64_t in
         case SkyClkConfigValue_CpuGovernorMinimumFreq:
             return true;
 
+        case SkyClkConfigValue_GpuVolt_306:
+        case SkyClkConfigValue_GpuVolt_408:
+        case SkyClkConfigValue_GpuVolt_510:
+        case SkyClkConfigValue_GpuVolt_561:
+        case SkyClkConfigValue_GpuVolt_612:
+        case SkyClkConfigValue_GpuVolt_714:
+        case SkyClkConfigValue_GpuVolt_816:
+        case SkyClkConfigValue_GpuVolt_918:
+        case SkyClkConfigValue_GpuVolt_1007:
+        case SkyClkConfigValue_GpuVolt_1109:
+        case SkyClkConfigValue_GpuVolt_1211:
+        case SkyClkConfigValue_GpuVolt_1313:
+        case SkyClkConfigValue_GpuVolt_1389:
+            return input == 0 || (input >= 480 && input <= SKYCLK_GPU_VOLT_MAX_MV);
+
         case SkyClkConfigValue_GovernorPollRateMs:
             return ((input >= 1) && (input <= 50));
 
@@ -157,3 +216,6 @@ static inline uint64_t skyclkValidConfigValue(SkyClkConfigValue val, uint64_t in
             return true;
     }
 }
+
+
+static const uint32_t skyclkGpuVoltFreqsMhz[SKYCLK_GPU_VOLT_COUNT] = { 306, 408, 510, 561, 612, 714, 816, 918, 1007, 1109, 1211, 1313, 1389 };

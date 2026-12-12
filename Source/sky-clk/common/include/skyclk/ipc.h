@@ -31,7 +31,7 @@
 #include "board.h"
 #include "clock_manager.h"
 
-#define SKYCLK_IPC_API_VERSION 4
+#define SKYCLK_IPC_API_VERSION 5
 #define SKYCLK_IPC_SERVICE_NAME "hoc:clk"
 
 enum SkyClkIpcCmd

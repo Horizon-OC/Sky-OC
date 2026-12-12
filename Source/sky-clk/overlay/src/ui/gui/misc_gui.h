@@ -17,6 +17,7 @@
  */
 #pragma once
 #include <string>
+#include <vector>
 
 #include "base_menu_gui.h"
 #include "value_choice_gui.h"
@@ -30,5 +31,6 @@ class MiscGui : public BaseMenuGui {
 
     protected:
     void addConfigToggle(SkyClkConfigValue configVal, const u64 *values);
-    void addConfigButton(SkyClkConfigValue configVal, const char *label, const ValueRange &range, const u64 *values);
+    void addConfigButton(SkyClkConfigValue configVal, const char *label, const ValueRange &range, const u64 *values,
+                         const std::vector<NamedValue> &named = {}, const ValueThresholds &thresholds = ValueThresholds());
 };

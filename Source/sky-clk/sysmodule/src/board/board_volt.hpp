@@ -35,6 +35,8 @@ namespace board {
     };
 
     u32 GetVoltage(SkyClkVoltage voltage);
+    void SetGpuVoltHz(u32 gpuHz);
+    void RefreshGpuVoltConfig(u32 gpuHz);
     void OpenVoltageSessions();
     void CloseVoltageSessions();
 

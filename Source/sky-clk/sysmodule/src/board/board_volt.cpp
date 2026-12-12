@@ -18,6 +18,8 @@
  */
 
 #include <battery.h>
+#include <algorithm>
+#include <atomic>
 #include <cstring>
 #include <skyclk.h>
 #include <memmem.h>
@@ -83,12 +85,16 @@ namespace board {
 
     }
 
-    [[maybe_unused]] static Result RequestVoltageForced(RgltrSession *session, u32 microvolt) {
-        Result rc = rgltrRequestVoltage(session, microvolt + 5'000, microvolt + 5'000);
+    static Result RequestVoltageForced(RgltrSession *session, u32 microvolt) {
+        /* max 1025mV */
+        Result rc = rgltrRequestVoltage(session, microvolt + 25'000, microvolt + 25'000);
         if (R_FAILED(rc))
             return rc;
         return rgltrRequestVoltage(session, microvolt, microvolt);
     }
+
+    static void StartGpuVoltThread();
+    static void StopGpuVoltThread();
 
     void OpenVoltageSessions() {
         Result rc = rgltrOpenSession(&rgltrCpuSession, PcvPowerDomainId_Da9092_Cpu);
@@ -102,15 +108,121 @@ namespace board {
         rc = rgltrOpenSession(&rgltrVddqSession, (PowerDomainId)0x3a000406);
         ASSERT_RESULT_OK(rc, "rgltrOpenSession");
 
+        StartGpuVoltThread();
     }
 
     void CloseVoltageSessions() {
+        StopGpuVoltThread();
         rgltrCloseSession(&rgltrCpuSession);
         rgltrCloseSession(&rgltrGpuSession);
         rgltrCloseSession(&rgltrSocSession);
         rgltrCloseSession(&rgltrVdd2Session);
         rgltrCloseSession(&rgltrVddqSession);
 
+    }
+
+    namespace {
+        constexpr u64 GpuVoltPollNs = 500'000; /* 0.5 ms */
+
+        RgltrSession rgltrGpuForceSession;
+        Thread gpuVoltThread;
+        std::atomic<bool> gpuVoltRunning{false};
+        std::atomic<u32> gpuVoltHz{0};
+        std::atomic<u32> gpuVoltTableMv[SKYCLK_GPU_VOLT_COUNT];
+
+        u32 GpuTargetMv(u32 gpuHz) {
+            const u32 mhz = gpuHz / 1'000'000;
+            for (u32 i = 0; i < SKYCLK_GPU_VOLT_COUNT; i++) {
+                if (skyclkGpuVoltFreqsMhz[i] == mhz)
+                    return std::min(gpuVoltTableMv[i].load(std::memory_order_relaxed), (u32)SKYCLK_GPU_VOLT_MAX_MV);
+            }
+            return 0;
+        }
+
+        void GpuVoltThreadFunc(void *) {
+            u32 mismatches = 0;
+            u32 lastLoggedMv = 0;
+            bool requestActive = false;
+
+            while (gpuVoltRunning.load(std::memory_order_relaxed)) {
+                const u32 hz = gpuVoltHz.load(std::memory_order_relaxed);
+                const u32 mv = GpuTargetMv(hz);
+
+                if (mv == 0) {
+                    /* Auto: a standing request acts as a voltage floor, so drop it and let PCV drive the rail. */
+                    if (requestActive) {
+                        rgltrCancelVoltageRequest(&rgltrGpuForceSession);
+                        requestActive = false;
+                    }
+                } else {
+                    requestActive = true;
+                    const u32 uv = mv * 1000;
+                    u32 now = 0;
+
+                    rgltrGetVoltage(&rgltrGpuForceSession, &now);
+
+                    Result rc = rgltrRequestVoltage(&rgltrGpuForceSession, uv, uv);
+                    now = 0;
+                    Result rcGet = rgltrGetVoltage(&rgltrGpuForceSession, &now);
+
+                    if (R_FAILED(rc) || R_FAILED(rcGet) || now != uv) {
+                        rc = RequestVoltageForced(&rgltrGpuForceSession, uv);
+                        now = 0;
+                        rcGet = rgltrGetVoltage(&rgltrGpuForceSession, &now);
+
+                        if (R_FAILED(rc) || R_FAILED(rcGet) || now != uv) {
+                            mismatches++;
+                            if (mismatches <= 5 || mv != lastLoggedMv) {
+                                lastLoggedMv = mv;
+                            }
+                        }
+                    }
+                }
+
+                svcSleepThread(GpuVoltPollNs);
+            }
+
+            if (requestActive)
+                rgltrCancelVoltageRequest(&rgltrGpuForceSession);
+        }
+    }
+
+    void SetGpuVoltHz(u32 gpuHz) {
+        gpuVoltHz.store(gpuHz, std::memory_order_relaxed);
+    }
+
+    void RefreshGpuVoltConfig(u32 gpuHz) {
+        for (u32 i = 0; i < SKYCLK_GPU_VOLT_COUNT; i++) {
+            gpuVoltTableMv[i].store((u32)file::config::GetConfigValue((SkyClkConfigValue)(SkyClkConfigValue_GpuVolt_306 + i)),
+                                    std::memory_order_relaxed);
+        }
+        if (gpuHz)
+            gpuVoltHz.store(gpuHz, std::memory_order_relaxed);
+    }
+
+    static void StartGpuVoltThread() {
+        Result rc = rgltrOpenSession(&rgltrGpuForceSession, PcvPowerDomainId_Da9092_Gpu);
+        if (R_FAILED(rc)) {
+            return;
+        }
+
+        RefreshGpuVoltConfig(0);
+        gpuVoltRunning.store(true);
+        rc = threadCreate(&gpuVoltThread, GpuVoltThreadFunc, nullptr, nullptr, 0x2000, 0x3F, -2);
+        if (R_SUCCEEDED(rc))
+            rc = threadStart(&gpuVoltThread);
+        if (R_FAILED(rc)) {
+            gpuVoltRunning.store(false);
+            rgltrCloseSession(&rgltrGpuForceSession);
+        }
+    }
+
+    static void StopGpuVoltThread() {
+        if (!gpuVoltRunning.exchange(false))
+            return;
+        threadWaitForExit(&gpuVoltThread);
+        threadClose(&gpuVoltThread);
+        rgltrCloseSession(&rgltrGpuForceSession);
     }
 
     u32 GetVoltage(SkyClkVoltage voltage) {
@@ -127,7 +239,6 @@ namespace board {
                 rgltrGetVoltage(&rgltrCpuSession, &out);
                 break;
             case SkyClkVoltage_GPU:
-                // RequestVoltageForced(&rgltrGpuSession, 750'000);
                 rgltrGetVoltage(&rgltrGpuSession, &out);
                 break;
             case SkyClkVoltage_EMCVDDQ:

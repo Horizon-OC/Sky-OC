@@ -33,6 +33,7 @@
 #include "../hos/apm_ext.hpp"
 #include "board.hpp"
 #include "board_freq_table.hpp"
+#include "board_volt.hpp"
 #include "board_name.hpp"
 #include <lockable_mutex.h>
 
@@ -82,6 +83,10 @@ namespace board {
             ClkrstSetHz(session, hz);
         }
         clkrstCloseSession(&session);
+
+        if (module == SkyClkModule_GPU) {
+            SetGpuVoltHz(hz);
+        }
     }
 
     u32 GetHz(SkyClkModule module) {

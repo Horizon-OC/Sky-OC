@@ -29,6 +29,7 @@
 #include <cstring>
 
 #include "../board/board.hpp"
+#include "../board/board_volt.hpp"
 #include "../file/config.hpp"
 #include "../file/errors.hpp"
 #include "../file/file_utils.hpp"
@@ -532,6 +533,8 @@ namespace mgr {
         if (RefreshContext() || file::config::Refresh() || (board::GetHz(SkyClkModule_GPU) != gContext.freqs[SkyClkModule_GPU])) {
             SetClocks(isBoost);
         }
+
+        board::RefreshGpuVoltConfig(board::GetHz(SkyClkModule_GPU));
     }
 
     void WaitForNextTick() {
