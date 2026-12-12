@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Souldbminer, Lightos and Horizon OC Contributors
+ * Copyright (c) Souldbminer, Lightos and Sky OC Contributors
  *
  * This program is free software; you can redistribute it and/or modify it
  * under the terms and conditions of the GNU General Public License,
@@ -16,7 +16,7 @@
  */
 
 #include <cstring>
-#include <hocclk.h>
+#include <skyclk.h>
 #include <switch.h>
 
 #include "../board/board.hpp"

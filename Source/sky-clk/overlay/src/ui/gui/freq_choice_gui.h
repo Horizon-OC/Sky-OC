@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Souldbminer, Lightos_ and Horizon OC Contributors
+ * Copyright (c) Souldbminer, Lightos_ and Sky OC Contributors
  *
  * This program is free software; you can redistribute it and/or modify it
  * under the terms and conditions of the GNU General Public License,
@@ -39,7 +39,7 @@ class FreqChoiceGui : public BaseMenuGui {
     std::uint32_t selectedHz;
     std::uint32_t *hzList;
     std::uint32_t hzCount;
-    HocClkModule module;
+    SkyClkModule module;
     FreqChoiceListener listener;
     bool checkMax;
 
@@ -48,7 +48,7 @@ class FreqChoiceGui : public BaseMenuGui {
     tsl::elm::ListItem *createFreqListItem(std::uint32_t hz, bool selected);
 
     public:
-    FreqChoiceGui(std::uint32_t selectedHz, std::uint32_t *hzList, std::uint32_t hzCount, HocClkModule module, FreqChoiceListener listener,
+    FreqChoiceGui(std::uint32_t selectedHz, std::uint32_t *hzList, std::uint32_t hzCount, SkyClkModule module, FreqChoiceListener listener,
                   bool checkMax = true, std::map<uint32_t, std::string> labels = {});
 
     ~FreqChoiceGui();

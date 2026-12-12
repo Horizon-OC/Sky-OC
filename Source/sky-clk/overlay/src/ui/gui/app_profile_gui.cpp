@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Souldbminer, Lightos_ and Horizon OC Contributors
+ * Copyright (c) Souldbminer, Lightos_ and Sky OC Contributors
  *
  * This program is free software; you can redistribute it and/or modify it
  * under the terms and conditions of the GNU General Public License,
@@ -22,7 +22,7 @@
 #include "../format.h"
 #include "fatal_gui.h"
 #include "labels.h"
-AppProfileGui::AppProfileGui(std::uint64_t applicationId, HocClkTitleProfileList* profileList)
+AppProfileGui::AppProfileGui(std::uint64_t applicationId, SkyClkTitleProfileList* profileList)
 {
     this->applicationId = applicationId;
     this->profileList = profileList;
@@ -33,14 +33,14 @@ AppProfileGui::~AppProfileGui()
     delete this->profileList;
 }
 
-void AppProfileGui::openFreqChoiceGui(tsl::elm::ListItem* listItem, HocClkProfile profile, HocClkModule module)
+void AppProfileGui::openFreqChoiceGui(tsl::elm::ListItem* listItem, SkyClkProfile profile, SkyClkModule module)
 {
-    std::uint32_t hzList[HOCCLK_FREQ_LIST_MAX];
+    std::uint32_t hzList[SKYCLK_FREQ_LIST_MAX];
     std::uint32_t hzCount;
-    Result rc = hocclkIpcGetFreqList(module, &hzList[0], HOCCLK_FREQ_LIST_MAX, &hzCount);
+    Result rc = skyclkIpcGetFreqList(module, &hzList[0], SKYCLK_FREQ_LIST_MAX, &hzCount);
     if(R_FAILED(rc))
     {
-        FatalGui::openWithResultCode("hocclkIpcGetFreqList", rc);
+        FatalGui::openWithResultCode("skyclkIpcGetFreqList", rc);
         return;
     }
     // Per-SoC voltage labels were tied to the KIP config payload; none are shown on S2 for now.
@@ -50,11 +50,11 @@ void AppProfileGui::openFreqChoiceGui(tsl::elm::ListItem* listItem, HocClkProfil
     tsl::changeTo<FreqChoiceGui>(this->profileList->mhzMap[profile][module] * 1000000, hzList, hzCount, module, [this, listItem, profile, module, memUnit](std::uint32_t hz) {
         this->profileList->mhzMap[profile][module] = hz / 1000000;
         std::uint32_t mhz = this->profileList->mhzMap[profile][module];
-        listItem->setValue(module == HocClkModule_MEM ? formatListFreqMem(mhz, memUnit) : formatListFreqMHz(mhz));
-        Result rc = hocclkIpcSetProfiles(this->applicationId, this->profileList);
+        listItem->setValue(module == SkyClkModule_MEM ? formatListFreqMem(mhz, memUnit) : formatListFreqMHz(mhz));
+        Result rc = skyclkIpcSetProfiles(this->applicationId, this->profileList);
         if(R_FAILED(rc))
         {
-            FatalGui::openWithResultCode("hocclkIpcSetProfiles", rc);
+            FatalGui::openWithResultCode("skyclkIpcSetProfiles", rc);
             return false;
         }
 
@@ -90,12 +90,12 @@ void AppProfileGui::openValueChoiceGui(
     );
 }
 
-void AppProfileGui::addModuleListItem(HocClkProfile profile, HocClkModule module)
+void AppProfileGui::addModuleListItem(SkyClkProfile profile, SkyClkModule module)
 {
-    tsl::elm::ListItem* listItem = new tsl::elm::ListItem(hocclkFormatModule(module, true));
+    tsl::elm::ListItem* listItem = new tsl::elm::ListItem(skyclkFormatModule(module, true));
     const RamDisplayUnit memUnit = RamDisplayUnit_MHz;
     std::uint32_t mhz = this->profileList->mhzMap[profile][module];
-    listItem->setValue(module == HocClkModule_MEM ? formatListFreqMem(mhz, memUnit) : formatListFreqMHz(mhz));
+    listItem->setValue(module == SkyClkModule_MEM ? formatListFreqMem(mhz, memUnit) : formatListFreqMHz(mhz));
     listItem->setClickListener([this, listItem, profile, module, memUnit](u64 keys) {
         if((keys & HidNpadButton_A) == HidNpadButton_A)
         {
@@ -106,12 +106,12 @@ void AppProfileGui::addModuleListItem(HocClkProfile profile, HocClkModule module
         {
             // Reset to "Default" (0 MHz)
             this->profileList->mhzMap[profile][module] = 0;
-            listItem->setValue(module == HocClkModule_MEM ? formatListFreqMem(0, memUnit) : formatListFreqMHz(0));
+            listItem->setValue(module == SkyClkModule_MEM ? formatListFreqMem(0, memUnit) : formatListFreqMHz(0));
 
-            Result rc = hocclkIpcSetProfiles(this->applicationId, this->profileList);
+            Result rc = skyclkIpcSetProfiles(this->applicationId, this->profileList);
             if(R_FAILED(rc))
             {
-                FatalGui::openWithResultCode("hocclkIpcSetProfiles", rc);
+                FatalGui::openWithResultCode("skyclkIpcSetProfiles", rc);
                 return false;
             }
             return true;
@@ -121,9 +121,9 @@ void AppProfileGui::addModuleListItem(HocClkProfile profile, HocClkModule module
     this->listElement->addItem(listItem);
 }
 
-void AppProfileGui::addModuleListItemToggle(HocClkProfile profile, HocClkModule module)
+void AppProfileGui::addModuleListItemToggle(SkyClkProfile profile, SkyClkModule module)
 {
-    const char* moduleName = hocclkFormatModule(module, true);
+    const char* moduleName = skyclkFormatModule(module, true);
     std::uint32_t currentValue = this->profileList->mhzMap[profile][module];
 
     tsl::elm::ToggleListItem* toggle = new tsl::elm::ToggleListItem(moduleName, currentValue != 0);
@@ -131,10 +131,10 @@ void AppProfileGui::addModuleListItemToggle(HocClkProfile profile, HocClkModule 
     toggle->setStateChangedListener([this, profile, module](bool state) {
         this->profileList->mhzMap[profile][module] = state ? 1 : 0;
 
-        Result rc = hocclkIpcSetProfiles(this->applicationId, this->profileList);
+        Result rc = skyclkIpcSetProfiles(this->applicationId, this->profileList);
         if(R_FAILED(rc))
         {
-            FatalGui::openWithResultCode("hocclkIpcSetProfiles", rc);
+            FatalGui::openWithResultCode("skyclkIpcSetProfiles", rc);
         }
     });
 
@@ -172,8 +172,8 @@ std::string AppProfileGui::formatValueDisplay(
 }
 
 void AppProfileGui::addModuleListItemValue(
-    HocClkProfile profile,
-    HocClkModule module,
+    SkyClkProfile profile,
+    SkyClkModule module,
     const std::string& categoryName,
     std::uint32_t min,
     std::uint32_t max,
@@ -187,7 +187,7 @@ void AppProfileGui::addModuleListItemValue(
 )
 {
     tsl::elm::ListItem* listItem =
-        new tsl::elm::ListItem(hocclkFormatModule(module, true));
+        new tsl::elm::ListItem(skyclkFormatModule(module, true));
     std::uint32_t storedValue = this->profileList->mhzMap[profile][module];
 
     listItem->setValue(this->formatValueDisplay(storedValue, namedValues, suffix, divisor, decimalPlaces));
@@ -231,12 +231,12 @@ void AppProfileGui::addModuleListItemValue(
                         listItem->setValue(this->formatValueDisplay(value / divisor, namedValues, suffix, divisor, decimalPlaces));
 
                         Result rc =
-                            hocclkIpcSetProfiles(this->applicationId,
+                            skyclkIpcSetProfiles(this->applicationId,
                                                  this->profileList);
                         if (R_FAILED(rc))
                         {
                             FatalGui::openWithResultCode(
-                                "hocclkIpcSetProfiles", rc);
+                                "skyclkIpcSetProfiles", rc);
                             return false;
                         }
                         return true;
@@ -254,11 +254,11 @@ void AppProfileGui::addModuleListItemValue(
                 this->profileList->mhzMap[profile][module] = 0;
                 listItem->setValue(FREQ_DEFAULT_TEXT);
                 Result rc =
-                    hocclkIpcSetProfiles(this->applicationId,
+                    skyclkIpcSetProfiles(this->applicationId,
                                          this->profileList);
                 if (R_FAILED(rc))
                 {
-                    FatalGui::openWithResultCode("hocclkIpcSetProfiles", rc);
+                    FatalGui::openWithResultCode("skyclkIpcSetProfiles", rc);
                     return false;
                 }
                 return true;
@@ -270,10 +270,10 @@ void AppProfileGui::addModuleListItemValue(
 
 class GovernorProfileSubMenuGui : public BaseMenuGui {
     uint64_t applicationId;
-    HocClkTitleProfileList* profileList;
-    HocClkProfile profile;
+    SkyClkTitleProfileList* profileList;
+    SkyClkProfile profile;
 public:
-    GovernorProfileSubMenuGui(uint64_t appId, HocClkTitleProfileList* pList, HocClkProfile prof)
+    GovernorProfileSubMenuGui(uint64_t appId, SkyClkTitleProfileList* pList, SkyClkProfile prof)
         : applicationId(appId), profileList(pList), profile(prof) {}
 
     bool handleInput(u64 keysDown, u64 keysHeld, const HidTouchState &touchPos, HidAnalogStickState leftJoyStick,
@@ -294,7 +294,7 @@ public:
         int count = 2;
 
         for (int i = 0; i < count; i++) {
-            u8 cur = (this->profileList->mhzMap[this->profile][HocClkModule_Governor] >> kAll[i].shift) & 0xFF;
+            u8 cur = (this->profileList->mhzMap[this->profile][SkyClkModule_Governor] >> kAll[i].shift) & 0xFF;
             auto* bar = new tsl::elm::NamedStepTrackBar(
                 "", {"Do Not Override", "Disabled", "Enabled"},
                 true, kAll[i].label
@@ -302,17 +302,17 @@ public:
             bar->setProgress(cur);
             int shift = kAll[i].shift;
             bar->setValueChangedListener([this, shift](u8 value) {
-                u32& packed = this->profileList->mhzMap[this->profile][HocClkModule_Governor];
+                u32& packed = this->profileList->mhzMap[this->profile][SkyClkModule_Governor];
                 packed = (packed & ~(0xFFu << shift)) | ((u32)value << shift);
-                Result rc = hocclkIpcSetProfiles(this->applicationId, this->profileList);
-                if (R_FAILED(rc)) FatalGui::openWithResultCode("hocclkIpcSetProfiles", rc);
+                Result rc = skyclkIpcSetProfiles(this->applicationId, this->profileList);
+                if (R_FAILED(rc)) FatalGui::openWithResultCode("skyclkIpcSetProfiles", rc);
             });
             this->listElement->addItem(bar);
         }
     }
 };
 
-void AppProfileGui::addGovernorSection(HocClkProfile profile) {
+void AppProfileGui::addGovernorSection(SkyClkProfile profile) {
     auto* item = new tsl::elm::ListItem("Governor");
     item->setValue("→"); // Right arrow
     item->setClickListener([this, profile](u64 keys) {
@@ -327,38 +327,38 @@ void AppProfileGui::addGovernorSection(HocClkProfile profile) {
     this->listElement->addItem(item);
 }
 
-void AppProfileGui::addProfileUI(HocClkProfile profile)
+void AppProfileGui::addProfileUI(SkyClkProfile profile)
 {
     BaseMenuGui::refresh();
     if(!this->context)
         return;
-    if(profile == HocClkProfile_HandheldCharging)
+    if(profile == SkyClkProfile_HandheldCharging)
         return;
-    this->listElement->addItem(new tsl::elm::CategoryHeader(hocclkFormatProfile(profile, true) + std::string(" ") + ult::DIVIDER_SYMBOL + "  Reset"));
-    this->addModuleListItem(profile, HocClkModule_CPU);
-    this->addModuleListItem(profile, HocClkModule_GPU);
-    this->addModuleListItem(profile, HocClkModule_MEM);
+    this->listElement->addItem(new tsl::elm::CategoryHeader(skyclkFormatProfile(profile, true) + std::string(" ") + ult::DIVIDER_SYMBOL + "  Reset"));
+    this->addModuleListItem(profile, SkyClkModule_CPU);
+    this->addModuleListItem(profile, SkyClkModule_GPU);
+    this->addModuleListItem(profile, SkyClkModule_MEM);
     // Display refresh-rate overrides were removed with the config payload (MaxDisplayClockH / OverwriteRefreshRate).
     this->addGovernorSection(profile);
 }
 
 void AppProfileGui::listUI()
 {
-    this->addProfileUI(HocClkProfile_Docked);
-    this->addProfileUI(HocClkProfile_Handheld);
-    this->addProfileUI(HocClkProfile_HandheldCharging);
-    this->addProfileUI(HocClkProfile_HandheldChargingOfficial);
-    this->addProfileUI(HocClkProfile_HandheldChargingUSB);
+    this->addProfileUI(SkyClkProfile_Docked);
+    this->addProfileUI(SkyClkProfile_Handheld);
+    this->addProfileUI(SkyClkProfile_HandheldCharging);
+    this->addProfileUI(SkyClkProfile_HandheldChargingOfficial);
+    this->addProfileUI(SkyClkProfile_HandheldChargingUSB);
 }
 
 void AppProfileGui::changeTo(std::uint64_t applicationId)
 {
-    HocClkTitleProfileList* profileList = new HocClkTitleProfileList;
-    Result rc = hocclkIpcGetProfiles(applicationId, profileList);
+    SkyClkTitleProfileList* profileList = new SkyClkTitleProfileList;
+    Result rc = skyclkIpcGetProfiles(applicationId, profileList);
     if(R_FAILED(rc))
     {
         delete profileList;
-        FatalGui::openWithResultCode("hocclkIpcGetProfiles", rc);
+        FatalGui::openWithResultCode("skyclkIpcGetProfiles", rc);
         return;
     }
 
@@ -369,7 +369,7 @@ void AppProfileGui::update()
 {
     BaseMenuGui::update();
 
-    if((this->context && this->applicationId != this->context->applicationId) &&  this->applicationId != HOCCLK_GLOBAL_PROFILE_TID)
+    if((this->context && this->applicationId != this->context->applicationId) &&  this->applicationId != SKYCLK_GLOBAL_PROFILE_TID)
     {
         tsl::changeTo<FatalGui>(
             "Application changed\n\n"
@@ -382,5 +382,5 @@ void AppProfileGui::update()
 }
 
 std::string AppProfileGui::getJumpToItemName() {
-    return this->applicationId == HOCCLK_GLOBAL_PROFILE_TID ? "Edit Global Profile" : "Edit App Profile";
+    return this->applicationId == SKYCLK_GLOBAL_PROFILE_TID ? "Edit Global Profile" : "Edit App Profile";
 }

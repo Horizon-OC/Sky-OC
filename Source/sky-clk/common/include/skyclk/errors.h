@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Souldbminer, Lightos_ and Horizon OC Contributors
+ * Copyright (c) Souldbminer, Lightos_ and Sky OC Contributors
  *
  * This program is free software; you can redistribute it and/or modify it
  * under the terms and conditions of the GNU General Public License,
@@ -27,20 +27,14 @@
 
 #pragma once
 
-#ifdef __SWITCH__
+#define SKYCLK_ERROR_MODULE 388
+#define SKYCLK_ERROR(desc) ((SKYCLK_ERROR_MODULE & 0x1FF) | (SkyClkError_##desc & 0x1FFF)<<9)
 
-#include <switch/types.h>
-#include <switch/result.h>
-
-#else
-
-#define R_FAILED(res) ((res) != 0)
-#define R_SUCCEEDED(res) ((res) == 0)
-
-typedef std::uint32_t Result;
-typedef std::uint32_t u32;
-typedef std::int32_t s32;
-typedef std::uint64_t u64;
-typedef std::uint8_t u8;
-
-#endif
+typedef enum
+{
+    SkyClkError_Generic = 0,
+    SkyClkError_ConfigNotLoaded = 1,
+    SkyClkError_ConfigSaveFailed = 2,
+    SkyClkError_NotReady = 3,           /* plugin is starting or stopping */
+    // SkyClkError_SocThermFail = 3,
+} SkyClkError;

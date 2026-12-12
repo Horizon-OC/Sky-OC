@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Souldbminer, Lightos_ and Horizon OC Contributors
+ * Copyright (c) Souldbminer, Lightos_ and Sky OC Contributors
  *
  * This program is free software; you can redistribute it and/or modify it
  * under the terms and conditions of the GNU General Public License,
@@ -12,9 +12,9 @@
  *
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
- *
+ * 
  */
-
+ 
 /* --------------------------------------------------------------------------
  * "THE BEER-WARE LICENSE" (Revision 42):
  * <p-sam@d3vs.net>, <natinusala@gmail.com>, <m4x@m4xw.net>
@@ -27,42 +27,20 @@
 
 #pragma once
 
-#include <stdint.h>
-#include "board.h"
-#include "clock_manager.h"
+#ifdef __SWITCH__
 
-#define HOCCLK_IPC_API_VERSION 3
-#define HOCCLK_IPC_SERVICE_NAME "hoc:clk"
+#include <switch/types.h>
+#include <switch/result.h>
 
-enum HocClkIpcCmd
-{
-    HocClkIpcCmd_GetApiVersion = 0,
-    HocClkIpcCmd_GetVersionString = 1,
-    HocClkIpcCmd_GetCurrentContext = 2,
-    HocClkIpcCmd_Exit = 3,
-    HocClkIpcCmd_GetProfileCount = 4,
-    HocClkIpcCmd_GetProfiles = 5,
-    HocClkIpcCmd_SetProfiles = 6,
-    HocClkIpcCmd_SetEnabled = 7,
-    HocClkIpcCmd_SetOverride = 8,
-    HocClkIpcCmd_GetFreqList = 9,
-};
+#else
 
-typedef struct
-{
-    uint64_t tid;
-    HocClkTitleProfileList profiles;
-} HocClkIpc_SetProfiles_Args;
+#define R_FAILED(res) ((res) != 0)
+#define R_SUCCEEDED(res) ((res) == 0)
 
-typedef struct
-{
-    HocClkModule module;
-    uint32_t hz;
-} HocClkIpc_SetOverride_Args;
+typedef std::uint32_t Result;
+typedef std::uint32_t u32;
+typedef std::int32_t s32;
+typedef std::uint64_t u64;
+typedef std::uint8_t u8;
 
-typedef struct
-{
-    HocClkModule module;
-    uint32_t maxCount;
-} HocClkIpc_GetFreqList_Args;
-
+#endif

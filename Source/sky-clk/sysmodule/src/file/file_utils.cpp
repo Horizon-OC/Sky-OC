@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Souldbminer, Lightos and Horizon OC Contributors
+ * Copyright (c) Souldbminer, Lightos and Sky OC Contributors
  *
  * This program is free software; you can redistribute it and/or modify it
  * under the terms and conditions of the GNU General Public License,
@@ -77,7 +77,7 @@ namespace file::utils {
     }  // namespace
 
     void InitializeLogging() {
-        const bool logEnabled = config::GetConfigValue(HocClkConfigValue_FileLogging) || LogFlagPresent();
+        const bool logEnabled = config::GetConfigValue(SkyClkConfigValue_FileLogging) || LogFlagPresent();
 
         std::scoped_lock lock{ g_log_mutex };
         g_log_enabled = logEnabled;
@@ -144,7 +144,7 @@ namespace file::utils {
         EmitLine(secs, buff, len);
     }
 
-    void WriteContextToCsv(const HocClkContext *context) {
+    void WriteContextToCsv(const SkyClkContext *context) {
         std::scoped_lock lock{ g_csv_mutex };
 
         FILE *file = fopen(FILE_CONTEXT_CSV_PATH, "a");
@@ -154,20 +154,20 @@ namespace file::utils {
             if (!ftell(file)) {
                 fprintf(file, "timestamp,profile,app_tid");
 
-                for (unsigned int module = 0; module < HocClkModule_EnumMax; module++) {
-                    fprintf(file, ",%s_hz", hocclkFormatModule((HocClkModule)module, false));
+                for (unsigned int module = 0; module < SkyClkModule_EnumMax; module++) {
+                    fprintf(file, ",%s_hz", skyclkFormatModule((SkyClkModule)module, false));
                 }
 
-                for (unsigned int sensor = 0; sensor < HocClkThermalSensor_EnumMax; sensor++) {
-                    fprintf(file, ",%s_milliC", hocclkFormatThermalSensor((HocClkThermalSensor)sensor, false));
+                for (unsigned int sensor = 0; sensor < SkyClkThermalSensor_EnumMax; sensor++) {
+                    fprintf(file, ",%s_milliC", skyclkFormatThermalSensor((SkyClkThermalSensor)sensor, false));
                 }
 
-                for (unsigned int module = 0; module < HocClkModule_EnumMax; module++) {
-                    fprintf(file, ",%s_real_hz", hocclkFormatModule((HocClkModule)module, false));
+                for (unsigned int module = 0; module < SkyClkModule_EnumMax; module++) {
+                    fprintf(file, ",%s_real_hz", skyclkFormatModule((SkyClkModule)module, false));
                 }
 
-                for (unsigned int sensor = 0; sensor < HocClkPowerSensor_EnumMax; sensor++) {
-                    fprintf(file, ",%s_mw", hocclkFormatPowerSensor((HocClkPowerSensor)sensor, false));
+                for (unsigned int sensor = 0; sensor < SkyClkPowerSensor_EnumMax; sensor++) {
+                    fprintf(file, ",%s_mw", skyclkFormatPowerSensor((SkyClkPowerSensor)sensor, false));
                 }
 
                 fprintf(file, "\n");
@@ -176,22 +176,22 @@ namespace file::utils {
             struct timespec now;
             clock_gettime(CLOCK_REALTIME, &now);
 
-            fprintf(file, "%ld%03ld,%s,%016lx", now.tv_sec, now.tv_nsec / 1000000UL, hocclkFormatProfile(context->profile, false),
+            fprintf(file, "%ld%03ld,%s,%016lx", now.tv_sec, now.tv_nsec / 1000000UL, skyclkFormatProfile(context->profile, false),
                     context->applicationId);
 
-            for (unsigned int module = 0; module < HocClkModule_EnumMax; module++) {
+            for (unsigned int module = 0; module < SkyClkModule_EnumMax; module++) {
                 fprintf(file, ",%d", context->freqs[module]);
             }
 
-            for (unsigned int sensor = 0; sensor < HocClkThermalSensor_EnumMax; sensor++) {
+            for (unsigned int sensor = 0; sensor < SkyClkThermalSensor_EnumMax; sensor++) {
                 fprintf(file, ",%d", context->temps[sensor]);
             }
 
-            for (unsigned int module = 0; module < HocClkModule_EnumMax; module++) {
+            for (unsigned int module = 0; module < SkyClkModule_EnumMax; module++) {
                 fprintf(file, ",%d", context->realFreqs[module]);
             }
 
-            for (unsigned int sensor = 0; sensor < HocClkPowerSensor_EnumMax; sensor++) {
+            for (unsigned int sensor = 0; sensor < SkyClkPowerSensor_EnumMax; sensor++) {
                 fprintf(file, ",%d", context->power[sensor]);
             }
 

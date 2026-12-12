@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Souldbminer, Lightos_ and Horizon OC Contributors
+ * Copyright (c) Souldbminer, Lightos_ and Sky OC Contributors
  *
  * This program is free software; you can redistribute it and/or modify it
  * under the terms and conditions of the GNU General Public License,
@@ -25,7 +25,7 @@
  */
 
 #include <battery.h>
-#include <hocclk.h>
+#include <skyclk.h>
 #include <max17050.h>
 #include <notification.h>
 #include <switch.h>
@@ -45,7 +45,7 @@
 
 namespace board {
 
-    HocClkConsoleType gConsoleType = HocClkConsoleType_Icosa;
+    SkyClkConsoleType gConsoleType = SkyClkConsoleType_Icosa;
     FuseData fuseData;
     u8 speedoBracket;
     u8 cpuSpeedoBracket;
@@ -105,7 +105,7 @@ namespace board {
         batteryInfoExit();
     }
 
-    HocClkConsoleType GetConsoleType() {
+    SkyClkConsoleType GetConsoleType() {
         return gConsoleType;
     }
 

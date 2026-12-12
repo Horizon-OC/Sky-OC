@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Souldbminer, Lightos_ and Horizon OC Contributors
+ * Copyright (c) Souldbminer, Lightos_ and Sky OC Contributors
  *
  * This program is free software; you can redistribute it and/or modify it
  * under the terms and conditions of the GNU General Public License,
@@ -34,35 +34,35 @@ typedef struct {
 
     /*
      * This "stable struct" must never be modified. It provides a fixed memory layout so external clients can safely read the expected fields even
-     * if HocClkContext changes in newer versions and the client is not recompiled.
+     * if SkyClkContext changes in newer versions and the client is not recompiled.
      */
     struct {
-        #define HocClkModuleStable_EnumMax 5
-        #define HocClkThermalSensorStable_EnumMax 11
-        #define HocClkPowerSensorStable_EnumMax 2
-        #define HocClkPartLoadStable_EnumMax 10
-        #define HocClkVoltageStable_EnumMax 7
+        #define SkyClkModuleStable_EnumMax 5
+        #define SkyClkThermalSensorStable_EnumMax 11
+        #define SkyClkPowerSensorStable_EnumMax 2
+        #define SkyClkPartLoadStable_EnumMax 10
+        #define SkyClkVoltageStable_EnumMax 7
 
-        u32 freqs[HocClkModuleStable_EnumMax];
-        u32 realFreqs[HocClkModuleStable_EnumMax];
-        u32 overrideFreqs[HocClkModuleStable_EnumMax];
-        s32 temps[HocClkThermalSensorStable_EnumMax];
-        s32 power[HocClkPowerSensorStable_EnumMax];
-        u32 partLoad[HocClkPartLoadStable_EnumMax];
-        u32 voltages[HocClkVoltageStable_EnumMax];
+        u32 freqs[SkyClkModuleStable_EnumMax];
+        u32 realFreqs[SkyClkModuleStable_EnumMax];
+        u32 overrideFreqs[SkyClkModuleStable_EnumMax];
+        s32 temps[SkyClkThermalSensorStable_EnumMax];
+        s32 power[SkyClkPowerSensorStable_EnumMax];
+        u32 partLoad[SkyClkPartLoadStable_EnumMax];
+        u32 voltages[SkyClkVoltageStable_EnumMax];
     } stable;
 
     uint64_t applicationId;
-    HocClkProfile profile;
-    uint32_t freqs[HocClkModule_EnumMax];
-    uint32_t realFreqs[HocClkModule_EnumMax];
-    uint32_t overrideFreqs[HocClkModule_EnumMax];
-    int32_t temps[HocClkThermalSensor_EnumMax];
-    int32_t power[HocClkPowerSensor_EnumMax];
-    uint32_t partLoad[HocClkPartLoad_EnumMax];
-    uint32_t voltages[HocClkVoltage_EnumMax];
-    u16 speedos[HocClkSpeedo_EnumMax];
-    u16 iddq[HocClkSpeedo_EnumMax];
+    SkyClkProfile profile;
+    uint32_t freqs[SkyClkModule_EnumMax];
+    uint32_t realFreqs[SkyClkModule_EnumMax];
+    uint32_t overrideFreqs[SkyClkModule_EnumMax];
+    int32_t temps[SkyClkThermalSensor_EnumMax];
+    int32_t power[SkyClkPowerSensor_EnumMax];
+    uint32_t partLoad[SkyClkPartLoad_EnumMax];
+    uint32_t voltages[SkyClkVoltage_EnumMax];
+    u16 speedos[SkyClkSpeedo_EnumMax];
+    u16 iddq[SkyClkSpeedo_EnumMax];
     s16 waferX;
     s16 waferY;
 
@@ -73,18 +73,18 @@ typedef struct {
 
     // Reserved for future use
     u8 reserved[0x358];
-} HocClkContext;
+} SkyClkContext;
 
 typedef struct
 {
     union {
-        uint32_t mhz[+HocClkProfile_EnumMax * +HocClkModule_EnumMax];
-        uint32_t mhzMap[+HocClkProfile_EnumMax][+HocClkModule_EnumMax];
+        uint32_t mhz[+SkyClkProfile_EnumMax * +SkyClkModule_EnumMax];
+        uint32_t mhzMap[+SkyClkProfile_EnumMax][+SkyClkModule_EnumMax];
     };
-} HocClkTitleProfileList;
+} SkyClkTitleProfileList;
 
-#define HOCCLK_FREQ_LIST_MAX 64
+#define SKYCLK_FREQ_LIST_MAX 64
 
-#define HOCCLK_GLOBAL_PROFILE_TID 0xA111111111111111
+#define SKYCLK_GLOBAL_PROFILE_TID 0xA111111111111111
 
-static_assert(sizeof(HocClkContext) == 0x4F0);
+static_assert(sizeof(SkyClkContext) == 0x4F0);

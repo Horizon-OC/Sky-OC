@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Souldbminer, Lightos_ and Horizon OC Contributors
+ * Copyright (c) Souldbminer, Lightos_ and Sky OC Contributors
  *
  * This program is free software; you can redistribute it and/or modify it
  * under the terms and conditions of the GNU General Public License,
@@ -24,10 +24,10 @@
  * --------------------------------------------------------------------------
  */
 
-#include <hocclk/apm.h>
+#include <skyclk/apm.h>
 
 /*  ID            CPU         GPU         DRAM        */
-HocClkApmConfiguration hocclk_g_apm_configurations[] = {
+SkyClkApmConfiguration skyclk_g_apm_configurations[] = {
     { 0x00030000, 1100800000, 561000000,  2133000000 }, /* Handheld */
     { 0x00030001, 998400000,  1007250000, 3200000000 }, /* Docked */
     { 0x00030002, 1523200000, 306000000,  2133000000 }, /* Handheld boost mode */

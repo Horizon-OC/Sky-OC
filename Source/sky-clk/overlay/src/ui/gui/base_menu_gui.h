@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Souldbminer, Lightos_ and Horizon OC Contributors
+ * Copyright (c) Souldbminer, Lightos_ and Sky OC Contributors
  *
  * This program is free software; you can redistribute it and/or modify it
  * under the terms and conditions of the GNU General Public License,
@@ -34,7 +34,7 @@ class BaseMenuGui : public BaseGui {
         virtual std::string getJumpToItemName();
     public:
     // u8 dockedHighestAllowedRefreshRate = 60;
-    HocClkContext *context;
+    SkyClkContext *context;
     std::uint64_t lastContextUpdate;
     BaseMenuGui();
     ~BaseMenuGui();
@@ -51,5 +51,5 @@ class BaseMenuGui : public BaseGui {
 
     private:
     char displayStrings[48][32];                         // Pre-formatted display strings
-    tsl::Color tempColors[HocClkThermalSensor_EnumMax];  // Pre-computed temperature colors
+    tsl::Color tempColors[SkyClkThermalSensor_EnumMax];  // Pre-computed temperature colors
 };

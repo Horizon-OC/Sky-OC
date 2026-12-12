@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Souldbminer, Lightos_ and Horizon OC Contributors
+ * Copyright (c) Souldbminer, Lightos_ and Sky OC Contributors
  *
  * This program is free software; you can redistribute it and/or modify it
  * under the terms and conditions of the GNU General Public License,
@@ -16,7 +16,7 @@
  */
 
 #pragma once
-#include <hocclk.h>
+#include <skyclk.h>
 #include <switch.h>
 
 
@@ -34,7 +34,7 @@ namespace board {
         u32 ramVmin;
     };
 
-    u32 GetVoltage(HocClkVoltage voltage);
+    u32 GetVoltage(SkyClkVoltage voltage);
     void OpenVoltageSessions();
     void CloseVoltageSessions();
 

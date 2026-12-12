@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Souldbminer, Lightos_ and Horizon OC Contributors
+ * Copyright (c) Souldbminer, Lightos_ and Sky OC Contributors
  *
  * This program is free software; you can redistribute it and/or modify it
  * under the terms and conditions of the GNU General Public License,
@@ -16,7 +16,7 @@
  */
 
 #include <battery.h>
-#include <hocclk.h>
+#include <skyclk.h>
 #include <minIni.h>
 #include <switch.h>
 
@@ -153,21 +153,21 @@ namespace board {
         ExitGpuLoad();
     }
 
-    u32 GetPartLoad(HocClkPartLoad loadSource) {
+    u32 GetPartLoad(SkyClkPartLoad loadSource) {
         switch (loadSource) {
-            case HocClkPartLoad_GPU:
+            case SkyClkPartLoad_GPU:
                 return gpuLoad.load(std::memory_order_relaxed);
-            case HocClkPartLoad_CPUMax:
+            case SkyClkPartLoad_CPUMax:
                 return cpuLoad.load(std::memory_order_relaxed);
-            case HocClkPartLoad_BAT: {
+            case SkyClkPartLoad_BAT: {
                 BatteryChargeInfo info;
                 batteryInfoGetChargeInfo(&info);
                 return info.RawBatteryCharge;
             }
-            case HocClkPartLoad_FAN:
+            case SkyClkPartLoad_FAN:
                 return GetFanLevel();
             default:
-                ASSERT_ENUM_VALID(HocClkPartLoad, loadSource);
+                ASSERT_ENUM_VALID(SkyClkPartLoad, loadSource);
         }
         return 0;
     }

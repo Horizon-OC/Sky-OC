@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Souldbminer, Lightos_ and Horizon OC Contributors
+ * Copyright (c) Souldbminer, Lightos_ and Sky OC Contributors
  *
  * This program is free software; you can redistribute it and/or modify it
  * under the terms and conditions of the GNU General Public License,
@@ -28,7 +28,7 @@
 
 #include <atomic>
 #include <cstdarg>
-#include <hocclk.h>
+#include <skyclk.h>
 #include <string>
 #include <switch.h>
 #include <time.h>
@@ -50,6 +50,6 @@ namespace file::utils {
     void InitializeAsync();
     void InitializeLogging();
     void LogLine(const char *format, ...);
-    void WriteContextToCsv(const HocClkContext *context);
+    void WriteContextToCsv(const SkyClkContext *context);
 
 }  // namespace file::utils

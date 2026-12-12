@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Souldbminer, Lightos_ and Horizon OC Contributors
+ * Copyright (c) Souldbminer, Lightos_ and Sky OC Contributors
  *
  * This program is free software; you can redistribute it and/or modify it
  * under the terms and conditions of the GNU General Public License,
@@ -25,7 +25,7 @@
  */
 
 #pragma once
-#include <hocclk.h>
+#include <skyclk.h>
 #include <switch.h>
 
 
@@ -33,7 +33,7 @@ namespace board {
 
     void StartLoad();
     void ExitLoad();
-    u32 GetPartLoad(HocClkPartLoad loadSource);
+    u32 GetPartLoad(SkyClkPartLoad loadSource);
     void SetGpuSchedulingMode(GpuSchedulingMode mode, GpuSchedulingOverrideMethod method);
 
 }  // namespace board

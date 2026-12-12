@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Souldbminer, Lightos_ and Horizon OC Contributors
+ * Copyright (c) Souldbminer, Lightos_ and Sky OC Contributors
  *
  * This program is free software; you can redistribute it and/or modify it
  * under the terms and conditions of the GNU General Public License,
@@ -24,7 +24,7 @@
  * --------------------------------------------------------------------------
  */
 
-#include <hocclk.h>
+#include <skyclk.h>
 #include <switch.h>
 
 #include "../file/config.hpp"
@@ -37,24 +37,24 @@
 #include <lockable_mutex.h>
 
 namespace board {
-    PcvModule GetPcvModule(HocClkModule hocclkModule) {
-        switch (hocclkModule) {
-            case HocClkModule_CPU:
+    PcvModule GetPcvModule(SkyClkModule skyclkModule) {
+        switch (skyclkModule) {
+            case SkyClkModule_CPU:
                 return PcvModule_CpuBus;
-            case HocClkModule_GPU:
+            case SkyClkModule_GPU:
                 return PcvModule_GPU;
-            case HocClkModule_MEM:
+            case SkyClkModule_MEM:
                 return PcvModule_EMC;
             default:
-                ASSERT_ENUM_VALID(HocClkModule, hocclkModule);
+                ASSERT_ENUM_VALID(SkyClkModule, skyclkModule);
         }
 
         return static_cast<PcvModule>(0);
     }
 
-    PcvModuleId GetPcvModuleId(HocClkModule hocclkModule) {
+    PcvModuleId GetPcvModuleId(SkyClkModule skyclkModule) {
         PcvModuleId pcvModuleId;
-        Result rc = pcvGetModuleId(&pcvModuleId, GetPcvModule(hocclkModule));
+        Result rc = pcvGetModuleId(&pcvModuleId, GetPcvModule(skyclkModule));
         ASSERT_RESULT_OK(rc, "pcvGetModuleId");
 
         return pcvModuleId;
@@ -64,8 +64,8 @@ namespace board {
         ASSERT_RESULT_OK(clkrstSetClockRate(&session, hz), "clkrstSetClockRate");
     }
 
-    void SetHz(HocClkModule module, u32 hz) {
-        bool usesGovenor = module > HocClkModule_MEM;
+    void SetHz(SkyClkModule module, u32 hz) {
+        bool usesGovenor = module > SkyClkModule_MEM;
 
         if (usesGovenor) {
             return;
@@ -77,18 +77,18 @@ namespace board {
         ClkrstSetHz(session, hz);
 
         /* Voltage bug workaround. */
-        if (module == HocClkModule_CPU) {
+        if (module == SkyClkModule_CPU) {
             svcSleepThread(300'000);
             ClkrstSetHz(session, hz);
         }
         clkrstCloseSession(&session);
     }
 
-    u32 GetHz(HocClkModule module) {
+    u32 GetHz(SkyClkModule module) {
         u32 hz = 0;
 
         /* Governor and display are not clocks clkrst can read. */
-        if (module > HocClkModule_MEM) {
+        if (module > SkyClkModule_MEM) {
             return 0;
         }
 
@@ -103,7 +103,7 @@ namespace board {
         return hz;
     }
 
-    void GetFreqList(HocClkModule module, u32 *outList, u32 maxCount, u32 *outCount) {
+    void GetFreqList(SkyClkModule module, u32 *outList, u32 maxCount, u32 *outCount) {
         Result rc = 0;
         PcvClockRatesListType type = PcvClockRatesListType_Invalid;
         s32 tmpInMaxCount = maxCount;
@@ -138,10 +138,10 @@ namespace board {
             rc = apmExtGetCurrentPerformanceConfiguration(&confId);
             ASSERT_RESULT_OK(rc, "apmExtGetCurrentPerformanceConfiguration");
 
-            HocClkApmConfiguration *apmConfiguration = nullptr;
-            for (size_t i = 0; hocclk_g_apm_configurations[i].id; ++i) {
-                if (hocclk_g_apm_configurations[i].id == confId) {
-                    apmConfiguration = &hocclk_g_apm_configurations[i];
+            SkyClkApmConfiguration *apmConfiguration = nullptr;
+            for (size_t i = 0; skyclk_g_apm_configurations[i].id; ++i) {
+                if (skyclk_g_apm_configurations[i].id == confId) {
+                    apmConfiguration = &skyclk_g_apm_configurations[i];
                     break;
                 }
             }
@@ -151,9 +151,9 @@ namespace board {
                 return;
             }
 
-            SetHz(HocClkModule_CPU, apmConfiguration->cpu_hz);
-            SetHz(HocClkModule_GPU, apmConfiguration->gpu_hz);
-            SetHz(HocClkModule_MEM, apmConfiguration->mem_hz);
+            SetHz(SkyClkModule_CPU, apmConfiguration->cpu_hz);
+            SetHz(SkyClkModule_GPU, apmConfiguration->gpu_hz);
+            SetHz(SkyClkModule_MEM, apmConfiguration->mem_hz);
         } else {
             u32 mode = 0;
             rc = apmExtGetPerformanceMode(&mode);

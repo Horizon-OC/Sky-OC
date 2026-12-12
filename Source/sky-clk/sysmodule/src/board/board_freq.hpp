@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Souldbminer, Lightos_ and Horizon OC Contributors
+ * Copyright (c) Souldbminer, Lightos_ and Sky OC Contributors
  *
  * This program is free software; you can redistribute it and/or modify it
  * under the terms and conditions of the GNU General Public License,
@@ -25,7 +25,7 @@
  */
 
 #pragma once
-#include <hocclk.h>
+#include <skyclk.h>
 #include <switch.h>
 
 #include "../file/errors.hpp"
@@ -36,14 +36,14 @@
 
 namespace board {
 
-    void SetHz(HocClkModule module, u32 hz);
+    void SetHz(SkyClkModule module, u32 hz);
 
-    u32 GetHz(HocClkModule module);
-    void GetFreqList(HocClkModule module, u32 *outList, u32 maxCount, u32 *outCount);
+    u32 GetHz(SkyClkModule module);
+    void GetFreqList(SkyClkModule module, u32 *outList, u32 maxCount, u32 *outCount);
 
     void ResetToStock();
 
-    template <typename Getter> void ResetToStockModule(Getter getHzFunc, HocClkModule module) {
+    template <typename Getter> void ResetToStockModule(Getter getHzFunc, SkyClkModule module) {
         Result rc = 0;
 
         if (hosversionAtLeast(9, 0, 0)) {
@@ -51,11 +51,11 @@ namespace board {
             rc = apmExtGetCurrentPerformanceConfiguration(&confId);
             ASSERT_RESULT_OK(rc, "apmExtGetCurrentPerformanceConfiguration");
 
-            HocClkApmConfiguration *apmConfiguration = nullptr;
-            for (size_t i = 0; hocclk_g_apm_configurations[i].id; ++i) {
+            SkyClkApmConfiguration *apmConfiguration = nullptr;
+            for (size_t i = 0; skyclk_g_apm_configurations[i].id; ++i) {
 
-                if (hocclk_g_apm_configurations[i].id == confId) {
-                    apmConfiguration = &hocclk_g_apm_configurations[i];
+                if (skyclk_g_apm_configurations[i].id == confId) {
+                    apmConfiguration = &skyclk_g_apm_configurations[i];
                     break;
                 }
             }
@@ -85,15 +85,15 @@ namespace board {
     }
 
     inline void ResetToStockCpu() {
-        ResetToStockModule([](const HocClkApmConfiguration &cfg) { return cfg.cpu_hz; }, HocClkModule_CPU);
+        ResetToStockModule([](const SkyClkApmConfiguration &cfg) { return cfg.cpu_hz; }, SkyClkModule_CPU);
     }
 
     inline void ResetToStockGpu() {
-        ResetToStockModule([](const HocClkApmConfiguration &cfg) { return cfg.gpu_hz; }, HocClkModule_GPU);
+        ResetToStockModule([](const SkyClkApmConfiguration &cfg) { return cfg.gpu_hz; }, SkyClkModule_GPU);
     }
 
     inline void ResetToStockMem() {
-        ResetToStockModule([](const HocClkApmConfiguration &cfg) { return cfg.mem_hz; }, HocClkModule_MEM);
+        ResetToStockModule([](const SkyClkApmConfiguration &cfg) { return cfg.mem_hz; }, SkyClkModule_MEM);
     }
 
 }  // namespace board

@@ -4,19 +4,19 @@ Ensure you include the latest hoc-clk ipc and header files in your project befor
 
 Before running migration replacements, change every reference to sys-clk's ramload api to this
 ramLoad -> partLoad
-SysClkRamLoad_All -> HocClkPartLoad_EMC
-SysClkRamLoad_Cpu -> HocClkPartLoad_EMCCpu
+SysClkRamLoad_All -> SkyClkPartLoad_EMC
+SysClkRamLoad_Cpu -> SkyClkPartLoad_EMCCpu
 
-API version reference must be changed. compare to HOCCLK_IPC_API_VERSION
-If you use the service name, use HOCCLK_IPC_SERVICE_NAME
+API version reference must be changed. compare to SKYCLK_IPC_API_VERSION
+If you use the service name, use SKYCLK_IPC_SERVICE_NAME
 
-Remove checks for the u8 enabled in sysclk clockmanager struct. Check if hocclk is enabled by listening to IPC results
+Remove checks for the u8 enabled in sysclk clockmanager struct. Check if skyclk is enabled by listening to IPC results
 
 Run the following replace commands (case sensitive):
 
-sysclk -> hocclk
-SysClk -> HocClk
-SYSCLK -> HOCCLK
-sysClk -> hocClk
+sysclk -> skyclk
+SysClk -> SkyClk
+SYSCLK -> SKYCLK
+sysClk -> skyClk
 
 Your project is now migrated to run with HOC

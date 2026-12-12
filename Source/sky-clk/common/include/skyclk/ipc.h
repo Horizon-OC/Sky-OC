@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Souldbminer, Lightos_ and Horizon OC Contributors
+ * Copyright (c) Souldbminer, Lightos_ and Sky OC Contributors
  *
  * This program is free software; you can redistribute it and/or modify it
  * under the terms and conditions of the GNU General Public License,
@@ -12,9 +12,9 @@
  *
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
- * 
+ *
  */
- 
+
 /* --------------------------------------------------------------------------
  * "THE BEER-WARE LICENSE" (Revision 42):
  * <p-sam@d3vs.net>, <natinusala@gmail.com>, <m4x@m4xw.net>
@@ -27,14 +27,42 @@
 
 #pragma once
 
-#define HOCCLK_ERROR_MODULE 388
-#define HOCCLK_ERROR(desc) ((HOCCLK_ERROR_MODULE & 0x1FF) | (HocClkError_##desc & 0x1FFF)<<9)
+#include <stdint.h>
+#include "board.h"
+#include "clock_manager.h"
 
-typedef enum
+#define SKYCLK_IPC_API_VERSION 3
+#define SKYCLK_IPC_SERVICE_NAME "hoc:clk"
+
+enum SkyClkIpcCmd
 {
-    HocClkError_Generic = 0,
-    HocClkError_ConfigNotLoaded = 1,
-    HocClkError_ConfigSaveFailed = 2,
-    HocClkError_NotReady = 3,           /* plugin is starting or stopping */
-    // HocClkError_SocThermFail = 3,
-} HocClkError;
+    SkyClkIpcCmd_GetApiVersion = 0,
+    SkyClkIpcCmd_GetVersionString = 1,
+    SkyClkIpcCmd_GetCurrentContext = 2,
+    SkyClkIpcCmd_Exit = 3,
+    SkyClkIpcCmd_GetProfileCount = 4,
+    SkyClkIpcCmd_GetProfiles = 5,
+    SkyClkIpcCmd_SetProfiles = 6,
+    SkyClkIpcCmd_SetEnabled = 7,
+    SkyClkIpcCmd_SetOverride = 8,
+    SkyClkIpcCmd_GetFreqList = 9,
+};
+
+typedef struct
+{
+    uint64_t tid;
+    SkyClkTitleProfileList profiles;
+} SkyClkIpc_SetProfiles_Args;
+
+typedef struct
+{
+    SkyClkModule module;
+    uint32_t hz;
+} SkyClkIpc_SetOverride_Args;
+
+typedef struct
+{
+    SkyClkModule module;
+    uint32_t maxCount;
+} SkyClkIpc_GetFreqList_Args;
+

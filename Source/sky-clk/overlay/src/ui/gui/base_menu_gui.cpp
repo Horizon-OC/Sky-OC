@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Souldbminer, Lightos_ and Horizon OC Contributors
+ * Copyright (c) Souldbminer, Lightos_ and Sky OC Contributors
  *
  * This program is free software; you can redistribute it and/or modify it
  * under the terms and conditions of the GNU General Public License,
@@ -117,9 +117,9 @@ void BaseMenuGui::preDraw(tsl::gfx::Renderer *renderer) {
     renderer->drawString(displayStrings[6], false, dataPositions[1], y, SMALL_TEXT_SIZE, tsl::infoTextColor);  // GPU real
     renderer->drawString(displayStrings[7], false, dataPositions[2], y, SMALL_TEXT_SIZE, tsl::infoTextColor);  // MEM real
 
-    renderer->drawString(displayStrings[28], false, positions[2], y, SMALL_TEXT_SIZE, tempColors[HocClkThermalSensor_CPU]);  // CPU Real Temp
-    renderer->drawString(displayStrings[29], false, positions[3], y, SMALL_TEXT_SIZE, tempColors[HocClkThermalSensor_GPU]);  // GPU Real Temp
-    renderer->drawString(displayStrings[30], false, positions[4], y, SMALL_TEXT_SIZE, tempColors[HocClkThermalSensor_MEM]);  // MEM Real Temp (DRAM/PLLX)
+    renderer->drawString(displayStrings[28], false, positions[2], y, SMALL_TEXT_SIZE, tempColors[SkyClkThermalSensor_CPU]);  // CPU Real Temp
+    renderer->drawString(displayStrings[29], false, positions[3], y, SMALL_TEXT_SIZE, tempColors[SkyClkThermalSensor_GPU]);  // GPU Real Temp
+    renderer->drawString(displayStrings[30], false, positions[4], y, SMALL_TEXT_SIZE, tempColors[SkyClkThermalSensor_MEM]);  // MEM Real Temp (DRAM/PLLX)
 
     // === REAL FREQUENCIES ===
 
@@ -144,9 +144,9 @@ void BaseMenuGui::preDraw(tsl::gfx::Renderer *renderer) {
     renderer->drawString(labels[7], false, positions[7], y, SMALL_TEXT_SIZE, tsl::sectionTextColor);
 
     // Temperatures with color - use pre-computed colors
-    renderer->drawString(displayStrings[11], false, dataPositions[0] - 1, y, SMALL_TEXT_SIZE, tempColors[HocClkThermalSensor_SOC]);  // SOC
-    renderer->drawString(displayStrings[12], false, dataPositions[1], y, SMALL_TEXT_SIZE, tempColors[HocClkThermalSensor_PCB]);      // PCB
-    renderer->drawString(displayStrings[13], false, dataPositions[2], y, SMALL_TEXT_SIZE, tempColors[HocClkThermalSensor_Skin]);     // Skin
+    renderer->drawString(displayStrings[11], false, dataPositions[0] - 1, y, SMALL_TEXT_SIZE, tempColors[SkyClkThermalSensor_SOC]);  // SOC
+    renderer->drawString(displayStrings[12], false, dataPositions[1], y, SMALL_TEXT_SIZE, tempColors[SkyClkThermalSensor_PCB]);      // PCB
+    renderer->drawString(displayStrings[13], false, dataPositions[2], y, SMALL_TEXT_SIZE, tempColors[SkyClkThermalSensor_Skin]);     // Skin
 
     y += 20;  // Direct assignment (191 + 20)
 
@@ -163,7 +163,7 @@ void BaseMenuGui::preDraw(tsl::gfx::Renderer *renderer) {
 
     renderer->drawString(labels[10], false, positions[2], y, SMALL_TEXT_SIZE, tsl::sectionTextColor);
 
-    renderer->drawString(displayStrings[20], false, dataPositions[0], y, SMALL_TEXT_SIZE, tempColors[HocClkThermalSensor_Battery]);  // Battery
+    renderer->drawString(displayStrings[20], false, dataPositions[0], y, SMALL_TEXT_SIZE, tempColors[SkyClkThermalSensor_Battery]);  // Battery
 
     renderer->drawString(labels[12], false, positions[3], y, SMALL_TEXT_SIZE, tsl::sectionTextColor);  // fan label
 
@@ -193,12 +193,12 @@ void BaseMenuGui::refresh() {
 
     // Lazy context allocation
     if (!this->context) [[unlikely]] {
-        this->context = new HocClkContext;
+        this->context = new SkyClkContext;
     }
 
-    Result rc = hocclkIpcGetCurrentContext(this->context);
+    Result rc = skyclkIpcGetCurrentContext(this->context);
     if (R_FAILED(rc)) [[unlikely]] {
-        FatalGui::openWithResultCode("hocclkIpcGetCurrentContext", rc);
+        FatalGui::openWithResultCode("skyclkIpcGetCurrentContext", rc);
         return;
     }
 
@@ -209,85 +209,85 @@ void BaseMenuGui::refresh() {
     sprintf(displayStrings[0], "%016lX", context->applicationId);
 
     // Profile
-    strcpy(displayStrings[1], hocclkFormatProfile(context->profile, true));
+    strcpy(displayStrings[1], skyclkFormatProfile(context->profile, true));
 
     // Current frequencies
-    u32 hz = context->freqs[HocClkModule_CPU];  // CPU
+    u32 hz = context->freqs[SkyClkModule_CPU];  // CPU
     sprintf(displayStrings[2], "%u.%u MHz", hz / 1000000U, (hz / 100000U) % 10U);
 
-    hz = context->freqs[HocClkModule_GPU];  // GPU
+    hz = context->freqs[SkyClkModule_GPU];  // GPU
     sprintf(displayStrings[3], "%u.%u MHz", hz / 1000000U, (hz / 100000U) % 10U);
 
-    hz = context->freqs[HocClkModule_MEM];  // MEM
+    hz = context->freqs[SkyClkModule_MEM];  // MEM
     std::uint32_t mhz = hz / 1000000U;
     std::uint32_t tenth = (hz / 100000U) % 10U;
     sprintf(displayStrings[4], "%u.%u MHz", mhz, tenth);
 
     // Real frequencies
-    hz = context->realFreqs[HocClkModule_CPU];  // CPU
+    hz = context->realFreqs[SkyClkModule_CPU];  // CPU
     sprintf(displayStrings[5], "%u.%u MHz", hz / 1000000U, (hz / 100000U) % 10U);
 
-    hz = context->realFreqs[HocClkModule_GPU];  // GPU
+    hz = context->realFreqs[SkyClkModule_GPU];  // GPU
     sprintf(displayStrings[6], "%u.%u MHz", hz / 1000000U, (hz / 100000U) % 10U);
 
-    hz = context->realFreqs[HocClkModule_MEM];  // MEM
+    hz = context->realFreqs[SkyClkModule_MEM];  // MEM
     mhz = hz / 1000000U;
     tenth = (hz / 100000U) % 10U;
     sprintf(displayStrings[7], "%u.%u MHz", mhz, tenth);
 
     // Voltages
-    sprintf(displayStrings[8], "%.1f mV", context->voltages[HocClkVoltage_CPU] / 1000.0);
-    sprintf(displayStrings[9], "%.1f mV", context->voltages[HocClkVoltage_GPU] / 1000.0);
+    sprintf(displayStrings[8], "%.1f mV", context->voltages[SkyClkVoltage_CPU] / 1000.0);
+    sprintf(displayStrings[9], "%.1f mV", context->voltages[SkyClkVoltage_GPU] / 1000.0);
 
-    sprintf(displayStrings[10], "%u/%u mV", context->voltages[HocClkVoltage_EMCVDD2] / 1000U,
-            context->voltages[HocClkVoltage_EMCVDDQ] / 1000U);
+    sprintf(displayStrings[10], "%u/%u mV", context->voltages[SkyClkVoltage_EMCVDD2] / 1000U,
+            context->voltages[SkyClkVoltage_EMCVDDQ] / 1000U);
 
     // Temperatures and pre-compute colors
-    u32 millis = context->temps[HocClkThermalSensor_SOC];  // SOC
+    u32 millis = context->temps[SkyClkThermalSensor_SOC];  // SOC
     sprintf(displayStrings[11], "%u.%u °C", millis / 1000U, (millis % 1000U) / 100U);
-    tempColors[HocClkThermalSensor_SOC] = tsl::GradientColor(millis * 0.001f);
+    tempColors[SkyClkThermalSensor_SOC] = tsl::GradientColor(millis * 0.001f);
 
-    millis = context->temps[HocClkThermalSensor_PCB];  // PCB
+    millis = context->temps[SkyClkThermalSensor_PCB];  // PCB
     sprintf(displayStrings[12], "%u.%u °C", millis / 1000U, (millis % 1000U) / 100U);
-    tempColors[HocClkThermalSensor_PCB] = tsl::GradientColor(millis * 0.001f);
+    tempColors[SkyClkThermalSensor_PCB] = tsl::GradientColor(millis * 0.001f);
 
-    millis = context->temps[HocClkThermalSensor_Skin];  // Skin
+    millis = context->temps[SkyClkThermalSensor_Skin];  // Skin
     sprintf(displayStrings[13], "%u.%u °C", millis / 1000U, (millis % 1000U) / 100U);
-    tempColors[HocClkThermalSensor_Skin] = tsl::GradientColor(millis * 0.001f);
+    tempColors[SkyClkThermalSensor_Skin] = tsl::GradientColor(millis * 0.001f);
 
     // SOC voltage (if available)
-    sprintf(displayStrings[14], "%u mV", context->voltages[HocClkVoltage_SOC] / 1000U);
+    sprintf(displayStrings[14], "%u mV", context->voltages[SkyClkVoltage_SOC] / 1000U);
 
     // Power
     sprintf(displayStrings[15], "%d mW", context->power[0]);  // Now
     sprintf(displayStrings[16], "%d mW", context->power[1]);  // Avg
 
-    sprintf(displayStrings[17], "%u%%", context->partLoad[HocClkPartLoad_GPU] / 10);
-    sprintf(displayStrings[19], "%u%%", context->partLoad[HocClkPartLoad_CPUMax] / 10);
+    sprintf(displayStrings[17], "%u%%", context->partLoad[SkyClkPartLoad_GPU] / 10);
+    sprintf(displayStrings[19], "%u%%", context->partLoad[SkyClkPartLoad_CPUMax] / 10);
 
-    millis = context->temps[HocClkThermalSensor_Battery];  // Battery
+    millis = context->temps[SkyClkThermalSensor_Battery];  // Battery
     sprintf(displayStrings[20], "%u.%u °C", millis / 1000U, (millis % 1000U) / 100U);
-    tempColors[HocClkThermalSensor_Battery] = tsl::GradientColor(millis * 0.001f);
+    tempColors[SkyClkThermalSensor_Battery] = tsl::GradientColor(millis * 0.001f);
 
-    sprintf(displayStrings[21], "%d mV", context->voltages[HocClkVoltage_Battery]);  // BAT AVG
+    sprintf(displayStrings[21], "%d mV", context->voltages[SkyClkVoltage_Battery]);  // BAT AVG
 
-    sprintf(displayStrings[23], "%u%%", context->partLoad[HocClkPartLoad_BAT] / 1000);
+    sprintf(displayStrings[23], "%u%%", context->partLoad[SkyClkPartLoad_BAT] / 1000);
 
-    sprintf(displayStrings[24], "%u%%", context->partLoad[HocClkPartLoad_FAN]);
+    sprintf(displayStrings[24], "%u%%", context->partLoad[SkyClkPartLoad_FAN]);
 
-    sprintf(displayStrings[25], "%u Hz", context->realFreqs[HocClkModule_Display]);
+    sprintf(displayStrings[25], "%u Hz", context->realFreqs[SkyClkModule_Display]);
 
-    millis = context->temps[HocClkThermalSensor_CPU];
+    millis = context->temps[SkyClkThermalSensor_CPU];
     sprintf(displayStrings[28], "%u.%u", millis / 1000U, (millis % 1000U) / 100U);
-    tempColors[HocClkThermalSensor_CPU] = tsl::GradientColor(millis * 0.001f, tsl::DEFAULT_TEMP_RANGE_HIGH);
+    tempColors[SkyClkThermalSensor_CPU] = tsl::GradientColor(millis * 0.001f, tsl::DEFAULT_TEMP_RANGE_HIGH);
 
-    millis = context->temps[HocClkThermalSensor_GPU];
+    millis = context->temps[SkyClkThermalSensor_GPU];
     sprintf(displayStrings[29], "%u.%u", millis / 1000U, (millis % 1000U) / 100U);
-    tempColors[HocClkThermalSensor_GPU] = tsl::GradientColor(millis * 0.001f, tsl::DEFAULT_TEMP_RANGE_HIGH);
+    tempColors[SkyClkThermalSensor_GPU] = tsl::GradientColor(millis * 0.001f, tsl::DEFAULT_TEMP_RANGE_HIGH);
 
-    millis = context->temps[HocClkThermalSensor_MEM];
+    millis = context->temps[SkyClkThermalSensor_MEM];
     sprintf(displayStrings[30], "%u.%u", millis / 1000U, (millis % 1000U) / 100U);
-    tempColors[HocClkThermalSensor_MEM] = tsl::GradientColor(millis * 0.001f, tsl::DEFAULT_TEMP_RANGE_HIGH);
+    tempColors[SkyClkThermalSensor_MEM] = tsl::GradientColor(millis * 0.001f, tsl::DEFAULT_TEMP_RANGE_HIGH);
 }
 
 tsl::elm::Element *BaseMenuGui::baseUI() {

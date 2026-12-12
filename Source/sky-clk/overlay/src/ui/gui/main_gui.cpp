@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Souldbminer, Lightos_ and Horizon OC Contributors
+ * Copyright (c) Souldbminer, Lightos_ and Sky OC Contributors
  *
  * This program is free software; you can redistribute it and/or modify it
  * under the terms and conditions of the GNU General Public License,
@@ -46,10 +46,10 @@ std::string lastItemName;
 void MainGui::listUI() {
     // this->enabledToggle = new tsl::elm::ToggleListItem("Enable", false);
     // enabledToggle->setStateChangedListener([this](bool state) {
-    //     Result rc = hocclkIpcSetEnabled(state);
+    //     Result rc = skyclkIpcSetEnabled(state);
     //     if(R_FAILED(rc))
     //     {
-    //         FatalGui::openWithResultCode("hocclkIpcSetEnabled", rc);
+    //         FatalGui::openWithResultCode("skyclkIpcSetEnabled", rc);
     //     }
 
     //     this->lastContextUpdate = armGetSystemTick();
@@ -71,7 +71,7 @@ void MainGui::listUI() {
     tsl::elm::ListItem *globalProfileItem = new tsl::elm::ListItem("Edit Global Profile");
     globalProfileItem->setClickListener([this](u64 keys) {
         if ((keys & HidNpadButton_A) == HidNpadButton_A && this->context) {
-            AppProfileGui::changeTo(HOCCLK_GLOBAL_PROFILE_TID);
+            AppProfileGui::changeTo(SKYCLK_GLOBAL_PROFILE_TID);
             return true;
         }
 

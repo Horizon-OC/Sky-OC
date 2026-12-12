@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Souldbminer, Lightos_ and Horizon OC Contributors
+ * Copyright (c) Souldbminer, Lightos_ and Sky OC Contributors
  *
  * This program is free software; you can redistribute it and/or modify it
  * under the terms and conditions of the GNU General Public License,
@@ -47,7 +47,7 @@
 
 namespace file::config {
 
-    uint64_t configValues[HocClkConfigValue_EnumMax];
+    uint64_t configValues[SkyClkConfigValue_EnumMax];
 
     namespace {
 
@@ -57,8 +57,8 @@ namespace file::config {
         std::string gLegacyPath;
         time_t gSettingsMtime = 0;
         std::atomic_bool gEnabled{ false };
-        std::uint32_t gOverrideFreqs[HocClkModule_EnumMax];
-        std::map<std::tuple<std::uint64_t, HocClkProfile, HocClkModule>, std::uint32_t> gProfileMHzMap;
+        std::uint32_t gOverrideFreqs[SkyClkModule_EnumMax];
+        std::map<std::tuple<std::uint64_t, SkyClkProfile, SkyClkModule>, std::uint32_t> gProfileMHzMap;
         std::map<std::uint64_t, std::uint8_t> gProfileCountMap;
         std::map<std::uint64_t, time_t> gProfileMtimes;
 
@@ -78,7 +78,7 @@ namespace file::config {
             return mtime;
         }
 
-        std::uint32_t FindClockMHz(std::uint64_t tid, HocClkModule module, HocClkProfile profile) {
+        std::uint32_t FindClockMHz(std::uint64_t tid, SkyClkModule module, SkyClkProfile profile) {
             auto it = gProfileMHzMap.find(std::make_tuple(tid, profile, module));
             if (it != gProfileMHzMap.end()) {
                 return it->second;
@@ -86,7 +86,7 @@ namespace file::config {
             return 0;
         }
 
-        std::uint32_t FindClockHzFromProfiles(std::uint64_t tid, HocClkModule module, std::initializer_list<HocClkProfile> profiles,
+        std::uint32_t FindClockHzFromProfiles(std::uint64_t tid, SkyClkModule module, std::initializer_list<SkyClkProfile> profiles,
                                               u32 mhzMultiplier = 1000000) {
             std::uint32_t mhz = 0;
 
@@ -108,11 +108,11 @@ namespace file::config {
                 return 1;
             }
 
-            for (unsigned int kval = 0; kval < HocClkConfigValue_EnumMax; kval++) {
-                if (!strcmp(key, hocclkFormatConfigValue((HocClkConfigValue)kval, false))) {
+            for (unsigned int kval = 0; kval < SkyClkConfigValue_EnumMax; kval++) {
+                if (!strcmp(key, skyclkFormatConfigValue((SkyClkConfigValue)kval, false))) {
                     std::uint64_t input = strtoul(value, NULL, 0);
-                    if (!hocclkValidConfigValue((HocClkConfigValue)kval, input)) {
-                        input = hocclkDefaultConfigValue((HocClkConfigValue)kval);
+                    if (!skyclkValidConfigValue((SkyClkConfigValue)kval, input)) {
+                        input = skyclkDefaultConfigValue((SkyClkConfigValue)kval);
                         file::utils::LogLine("[cfg] Invalid value for key '%s': using default %llu", key, input);
                     }
                     configValues[kval] = input;
@@ -127,28 +127,28 @@ namespace file::config {
         int BrowseProfileIni(const char *section, const char *key, const char *value, void *userdata) {
             std::uint64_t tid = (std::uint64_t)(uintptr_t)userdata;
 
-            HocClkProfile parsedProfile = HocClkProfile_EnumMax;
-            HocClkModule parsedModule = HocClkModule_EnumMax;
+            SkyClkProfile parsedProfile = SkyClkProfile_EnumMax;
+            SkyClkModule parsedModule = SkyClkModule_EnumMax;
 
-            for (unsigned int profile = 0; profile < HocClkProfile_EnumMax; profile++) {
-                const char *profileCode = board::GetProfileName((HocClkProfile)profile, false);
+            for (unsigned int profile = 0; profile < SkyClkProfile_EnumMax; profile++) {
+                const char *profileCode = board::GetProfileName((SkyClkProfile)profile, false);
                 size_t profileCodeLen = strlen(profileCode);
 
                 if (!strncmp(key, profileCode, profileCodeLen) && key[profileCodeLen] == '_') {
                     const char *subkey = key + profileCodeLen + 1;
 
-                    for (unsigned int module = 0; module < HocClkModule_EnumMax; module++) {
-                        const char *moduleCode = board::GetModuleName((HocClkModule)module, false);
+                    for (unsigned int module = 0; module < SkyClkModule_EnumMax; module++) {
+                        const char *moduleCode = board::GetModuleName((SkyClkModule)module, false);
                         size_t moduleCodeLen = strlen(moduleCode);
                         if (!strncmp(subkey, moduleCode, moduleCodeLen) && subkey[moduleCodeLen] == '\0') {
-                            parsedProfile = (HocClkProfile)profile;
-                            parsedModule = (HocClkModule)module;
+                            parsedProfile = (SkyClkProfile)profile;
+                            parsedModule = (SkyClkModule)module;
                         }
                     }
                 }
             }
 
-            if (parsedModule == HocClkModule_EnumMax || parsedProfile == HocClkProfile_EnumMax) {
+            if (parsedModule == SkyClkModule_EnumMax || parsedProfile == SkyClkProfile_EnumMax) {
                 return 1;
             }
 
@@ -176,8 +176,8 @@ namespace file::config {
             gGlobalLoaded = false;
             gCurrentGameTid = 0;
             gProfilesDirty = false;
-            for (unsigned int i = 0; i < HocClkConfigValue_EnumMax; i++) {
-                configValues[i] = hocclkDefaultConfigValue((HocClkConfigValue)i);
+            for (unsigned int i = 0; i < SkyClkConfigValue_EnumMax; i++) {
+                configValues[i] = skyclkDefaultConfigValue((SkyClkConfigValue)i);
             }
         }
 
@@ -201,7 +201,7 @@ namespace file::config {
         }
 
         bool IsProfileLoaded(std::uint64_t tid) {
-            if (tid == HOCCLK_GLOBAL_PROFILE_TID) {
+            if (tid == SKYCLK_GLOBAL_PROFILE_TID) {
                 return gGlobalLoaded;
             }
             return tid != 0 && tid == gCurrentGameTid;
@@ -212,9 +212,9 @@ namespace file::config {
                 return;
             }
             const std::uint64_t tid = gCurrentGameTid;
-            for (unsigned int profile = 0; profile < HocClkProfile_EnumMax; profile++) {
-                for (unsigned int module = 0; module < HocClkModule_EnumMax; module++) {
-                    gProfileMHzMap.erase(std::make_tuple(tid, (HocClkProfile)profile, (HocClkModule)module));
+            for (unsigned int profile = 0; profile < SkyClkProfile_EnumMax; profile++) {
+                for (unsigned int module = 0; module < SkyClkModule_EnumMax; module++) {
+                    gProfileMHzMap.erase(std::make_tuple(tid, (SkyClkProfile)profile, (SkyClkModule)module));
                 }
             }
             gProfileCountMap.erase(tid);
@@ -223,13 +223,13 @@ namespace file::config {
         }
 
         void DropGlobalProfile() {
-            for (unsigned int profile = 0; profile < HocClkProfile_EnumMax; profile++) {
-                for (unsigned int module = 0; module < HocClkModule_EnumMax; module++) {
-                    gProfileMHzMap.erase(std::make_tuple(HOCCLK_GLOBAL_PROFILE_TID, (HocClkProfile)profile, (HocClkModule)module));
+            for (unsigned int profile = 0; profile < SkyClkProfile_EnumMax; profile++) {
+                for (unsigned int module = 0; module < SkyClkModule_EnumMax; module++) {
+                    gProfileMHzMap.erase(std::make_tuple(SKYCLK_GLOBAL_PROFILE_TID, (SkyClkProfile)profile, (SkyClkModule)module));
                 }
             }
-            gProfileCountMap.erase(HOCCLK_GLOBAL_PROFILE_TID);
-            gProfileMtimes.erase(HOCCLK_GLOBAL_PROFILE_TID);
+            gProfileCountMap.erase(SKYCLK_GLOBAL_PROFILE_TID);
+            gProfileMtimes.erase(SKYCLK_GLOBAL_PROFILE_TID);
             gGlobalLoaded = false;
         }
 
@@ -238,7 +238,7 @@ namespace file::config {
                 return;
             }
 
-            const bool isGlobal = (tid == HOCCLK_GLOBAL_PROFILE_TID);
+            const bool isGlobal = (tid == SKYCLK_GLOBAL_PROFILE_TID);
             if (IsProfileLoaded(tid)) {
                 return;
             }
@@ -267,8 +267,8 @@ namespace file::config {
 
         void Load() {
             gLoaded = false;
-            for (unsigned int i = 0; i < HocClkConfigValue_EnumMax; i++) {
-                configValues[i] = hocclkDefaultConfigValue((HocClkConfigValue)i);
+            for (unsigned int i = 0; i < SkyClkConfigValue_EnumMax; i++) {
+                configValues[i] = skyclkDefaultConfigValue((SkyClkConfigValue)i);
             }
             LoadSettings();
             gLoaded = true;
@@ -283,8 +283,8 @@ namespace file::config {
             MigrationData *data = static_cast<MigrationData *>(userdata);
 
             if (!strcmp(section, CONFIG_VAL_SECTION)) {
-                for (unsigned int kval = 0; kval < HocClkConfigValue_EnumMax; kval++) {
-                    if (!strcmp(key, hocclkFormatConfigValue((HocClkConfigValue)kval, false))) {
+                for (unsigned int kval = 0; kval < SkyClkConfigValue_EnumMax; kval++) {
+                    if (!strcmp(key, skyclkFormatConfigValue((SkyClkConfigValue)kval, false))) {
                         data->settingsKeys.push_back({key, value});
                         return 1;
                     }
@@ -424,11 +424,11 @@ namespace file::config {
         gProfilesDirty = false;
         gSettingsMtime = 0;
         gEnabled = false;
-        for (unsigned int i = 0; i < HocClkModule_EnumMax; i++) {
+        for (unsigned int i = 0; i < SkyClkModule_EnumMax; i++) {
             gOverrideFreqs[i] = 0;
         }
-        for (unsigned int i = 0; i < HocClkConfigValue_EnumMax; i++) {
-            configValues[i] = hocclkDefaultConfigValue((HocClkConfigValue)i);
+        for (unsigned int i = 0; i < SkyClkConfigValue_EnumMax; i++) {
+            configValues[i] = skyclkDefaultConfigValue((SkyClkConfigValue)i);
         }
 
         mkdir(FILE_CONFIG_DIR, 0777);
@@ -437,7 +437,7 @@ namespace file::config {
         MigrateLegacyConfig();
 
         gLoaded = true;
-        LoadProfileTid(HOCCLK_GLOBAL_PROFILE_TID);
+        LoadProfileTid(SKYCLK_GLOBAL_PROFILE_TID);
     }
 
     void Exit() {
@@ -460,8 +460,8 @@ namespace file::config {
         bool profilesChanged = false;
         char profilePath[PROFILE_PATH_MAX];
         if (gGlobalLoaded) {
-            ProfilePathForTid(HOCCLK_GLOBAL_PROFILE_TID, profilePath, sizeof(profilePath));
-            auto it = gProfileMtimes.find(HOCCLK_GLOBAL_PROFILE_TID);
+            ProfilePathForTid(SKYCLK_GLOBAL_PROFILE_TID, profilePath, sizeof(profilePath));
+            auto it = gProfileMtimes.find(SKYCLK_GLOBAL_PROFILE_TID);
             time_t known = (it != gProfileMtimes.end()) ? it->second : 0;
             if (CheckFileMtime(profilePath) != known) {
                 file::utils::LogLine("[cfg] Global profile changed on disk, dropping cache");
@@ -487,42 +487,42 @@ namespace file::config {
         return gLoaded;
     }
 
-    std::uint32_t GetAutoClockHz(std::uint64_t tid, HocClkModule module, HocClkProfile profile, bool returnRaw) {
+    std::uint32_t GetAutoClockHz(std::uint64_t tid, SkyClkModule module, SkyClkProfile profile, bool returnRaw) {
         std::scoped_lock lock{ gConfigMutex };
         if (gLoaded && !IsProfileLoaded(tid)) {
             LoadProfileTid(tid);
         }
         switch (profile) {
-            case HocClkProfile_Handheld:
-                return FindClockHzFromProfiles(tid, module, { HocClkProfile_Handheld }, returnRaw ? 1 : 1000000);
-            case HocClkProfile_HandheldCharging:
-            case HocClkProfile_HandheldChargingUSB:
+            case SkyClkProfile_Handheld:
+                return FindClockHzFromProfiles(tid, module, { SkyClkProfile_Handheld }, returnRaw ? 1 : 1000000);
+            case SkyClkProfile_HandheldCharging:
+            case SkyClkProfile_HandheldChargingUSB:
                 return FindClockHzFromProfiles(tid, module,
-                                               { HocClkProfile_HandheldChargingUSB, HocClkProfile_HandheldCharging, HocClkProfile_Handheld },
+                                               { SkyClkProfile_HandheldChargingUSB, SkyClkProfile_HandheldCharging, SkyClkProfile_Handheld },
                                                returnRaw ? 1 : 1000000);
-            case HocClkProfile_HandheldChargingOfficial:
+            case SkyClkProfile_HandheldChargingOfficial:
                 return FindClockHzFromProfiles(tid, module,
-                                               { HocClkProfile_HandheldChargingOfficial, HocClkProfile_HandheldCharging, HocClkProfile_Handheld },
+                                               { SkyClkProfile_HandheldChargingOfficial, SkyClkProfile_HandheldCharging, SkyClkProfile_Handheld },
                                                returnRaw ? 1 : 1000000);
-            case HocClkProfile_Docked:
-                return FindClockHzFromProfiles(tid, module, { HocClkProfile_Docked }, returnRaw ? 1 : 1000000);
+            case SkyClkProfile_Docked:
+                return FindClockHzFromProfiles(tid, module, { SkyClkProfile_Docked }, returnRaw ? 1 : 1000000);
             default:
-                ERROR_THROW("Unhandled HocClkProfile: %u", profile);
+                ERROR_THROW("Unhandled SkyClkProfile: %u", profile);
         }
         return 0;
     }
 
-    void GetProfiles(std::uint64_t tid, HocClkTitleProfileList *out_profiles) {
+    void GetProfiles(std::uint64_t tid, SkyClkTitleProfileList *out_profiles) {
         std::scoped_lock lock{ gConfigMutex };
         LoadProfileTid(tid);
-        for (unsigned int profile = 0; profile < HocClkProfile_EnumMax; profile++) {
-            for (unsigned int module = 0; module < HocClkModule_EnumMax; module++) {
-                out_profiles->mhzMap[profile][module] = FindClockMHz(tid, (HocClkModule)module, (HocClkProfile)profile);
+        for (unsigned int profile = 0; profile < SkyClkProfile_EnumMax; profile++) {
+            for (unsigned int module = 0; module < SkyClkModule_EnumMax; module++) {
+                out_profiles->mhzMap[profile][module] = FindClockMHz(tid, (SkyClkModule)module, (SkyClkProfile)profile);
             }
         }
     }
 
-    bool SetProfiles(std::uint64_t tid, HocClkTitleProfileList *profiles, bool immediate) {
+    bool SetProfiles(std::uint64_t tid, SkyClkTitleProfileList *profiles, bool immediate) {
         std::scoped_lock lock{ gConfigMutex };
 
         mkdir(FILE_PROFILES_DIR, 0777);
@@ -534,18 +534,18 @@ namespace file::config {
 
         std::vector<std::string> keys;
         std::vector<std::string> values;
-        keys.reserve(+HocClkProfile_EnumMax * +HocClkModule_EnumMax);
-        values.reserve(+HocClkProfile_EnumMax * +HocClkModule_EnumMax);
+        keys.reserve(+SkyClkProfile_EnumMax * +SkyClkModule_EnumMax);
+        values.reserve(+SkyClkProfile_EnumMax * +SkyClkModule_EnumMax);
 
         std::uint32_t *mhz = &profiles->mhz[0];
 
-        for (unsigned int profile = 0; profile < HocClkProfile_EnumMax; profile++) {
-            for (unsigned int module = 0; module < HocClkModule_EnumMax; module++) {
+        for (unsigned int profile = 0; profile < SkyClkProfile_EnumMax; profile++) {
+            for (unsigned int module = 0; module < SkyClkModule_EnumMax; module++) {
                 if (*mhz) {
                     numProfiles++;
 
                     std::string key =
-                        std::string(board::GetProfileName((HocClkProfile)profile, false)) + "_" + board::GetModuleName((HocClkModule)module, false);
+                        std::string(board::GetProfileName((SkyClkProfile)profile, false)) + "_" + board::GetModuleName((SkyClkModule)module, false);
                     std::string value = std::to_string(*mhz);
 
                     keys.push_back(key);
@@ -582,17 +582,17 @@ namespace file::config {
         if (immediate) {
             mhz = &profiles->mhz[0];
             gProfileCountMap[tid] = numProfiles;
-            for (unsigned int profile = 0; profile < HocClkProfile_EnumMax; profile++) {
-                for (unsigned int module = 0; module < HocClkModule_EnumMax; module++) {
+            for (unsigned int profile = 0; profile < SkyClkProfile_EnumMax; profile++) {
+                for (unsigned int module = 0; module < SkyClkModule_EnumMax; module++) {
                     if (*mhz) {
-                        gProfileMHzMap[std::make_tuple(tid, (HocClkProfile)profile, (HocClkModule)module)] = *mhz;
+                        gProfileMHzMap[std::make_tuple(tid, (SkyClkProfile)profile, (SkyClkModule)module)] = *mhz;
                     } else {
-                        gProfileMHzMap.erase(std::make_tuple(tid, (HocClkProfile)profile, (HocClkModule)module));
+                        gProfileMHzMap.erase(std::make_tuple(tid, (SkyClkProfile)profile, (SkyClkModule)module));
                     }
                     mhz++;
                 }
             }
-            if (tid == HOCCLK_GLOBAL_PROFILE_TID) {
+            if (tid == SKYCLK_GLOBAL_PROFILE_TID) {
                 gGlobalLoaded = true;
             } else {
                 if (tid != gCurrentGameTid) {
@@ -631,45 +631,45 @@ namespace file::config {
         return gMigrationHappened;
     }
 
-    void SetOverrideHz(HocClkModule module, std::uint32_t hz) {
-        ASSERT_ENUM_VALID(HocClkModule, module);
+    void SetOverrideHz(SkyClkModule module, std::uint32_t hz) {
+        ASSERT_ENUM_VALID(SkyClkModule, module);
         std::scoped_lock lock{ gOverrideMutex };
         gOverrideFreqs[module] = hz;
     }
 
-    std::uint32_t GetOverrideHz(HocClkModule module) {
-        ASSERT_ENUM_VALID(HocClkModule, module);
+    std::uint32_t GetOverrideHz(SkyClkModule module) {
+        ASSERT_ENUM_VALID(SkyClkModule, module);
         std::scoped_lock lock{ gOverrideMutex };
         return gOverrideFreqs[module];
     }
 
-    std::uint64_t GetConfigValue(HocClkConfigValue kval) {
-        ASSERT_ENUM_VALID(HocClkConfigValue, kval);
+    std::uint64_t GetConfigValue(SkyClkConfigValue kval) {
+        ASSERT_ENUM_VALID(SkyClkConfigValue, kval);
         std::scoped_lock lock{ gConfigMutex };
         return configValues[kval];
     }
 
-    const char *GetConfigValueName(HocClkConfigValue kval, bool pretty) {
-        ASSERT_ENUM_VALID(HocClkConfigValue, kval);
-        return hocclkFormatConfigValue(kval, pretty);
+    const char *GetConfigValueName(SkyClkConfigValue kval, bool pretty) {
+        ASSERT_ENUM_VALID(SkyClkConfigValue, kval);
+        return skyclkFormatConfigValue(kval, pretty);
     }
 
-    bool ResetConfigValue(HocClkConfigValue kval) {
-        if (!HOCCLK_ENUM_VALID(HocClkConfigValue, kval)) {
-            file::utils::LogLine("[cfg] Invalid HocClkConfigValue: %u", kval);
+    bool ResetConfigValue(SkyClkConfigValue kval) {
+        if (!SKYCLK_ENUM_VALID(SkyClkConfigValue, kval)) {
+            file::utils::LogLine("[cfg] Invalid SkyClkConfigValue: %u", kval);
             return false;
         }
 
         std::scoped_lock lock{ gConfigMutex };
 
-        std::uint64_t defaultValue = hocclkDefaultConfigValue(kval);
+        std::uint64_t defaultValue = skyclkDefaultConfigValue(kval);
 
         std::vector<const char *> iniKeys;
         std::vector<std::string> iniValues;
         iniKeys.reserve(2);
         iniValues.reserve(1);
 
-        iniKeys.push_back(hocclkFormatConfigValue(kval, false));
+        iniKeys.push_back(skyclkFormatConfigValue(kval, false));
         iniValues.push_back("");
         iniKeys.push_back(NULL);
 
@@ -692,11 +692,11 @@ namespace file::config {
         return true;
     }
 
-    bool SetConfigValue(HocClkConfigValue kval, std::uint64_t value, bool immediate) {
-        if (!HOCCLK_ENUM_VALID(HocClkConfigValue, kval)) {
+    bool SetConfigValue(SkyClkConfigValue kval, std::uint64_t value, bool immediate) {
+        if (!SKYCLK_ENUM_VALID(SkyClkConfigValue, kval)) {
             return false;
         }
-        if (!hocclkValidConfigValue(kval, value)) {
+        if (!skyclkValidConfigValue(kval, value)) {
             return false;
         }
 
@@ -707,7 +707,7 @@ namespace file::config {
         iniKeys.reserve(2);
         iniValues.reserve(1);
 
-        iniKeys.push_back(hocclkFormatConfigValue(kval, false));
+        iniKeys.push_back(skyclkFormatConfigValue(kval, false));
         iniValues.push_back(std::to_string(value));
         iniKeys.push_back(NULL);
 

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Souldbminer, Lightos_ and Horizon OC Contributors
+ * Copyright (c) Souldbminer, Lightos_ and Sky OC Contributors
  *
  * This program is free software; you can redistribute it and/or modify it
  * under the terms and conditions of the GNU General Public License,
@@ -31,25 +31,25 @@
 class AppProfileGui : public BaseMenuGui {
     protected:
     std::uint64_t applicationId;
-    HocClkTitleProfileList *profileList;
+    SkyClkTitleProfileList *profileList;
     std::string getJumpToItemName() override;
-    void openFreqChoiceGui(tsl::elm::ListItem *listItem, HocClkProfile profile, HocClkModule module);
-    void addModuleListItem(HocClkProfile profile, HocClkModule module);
-    void addModuleListItemToggle(HocClkProfile profile, HocClkModule module);
+    void openFreqChoiceGui(tsl::elm::ListItem *listItem, SkyClkProfile profile, SkyClkModule module);
+    void addModuleListItem(SkyClkProfile profile, SkyClkModule module);
+    void addModuleListItemToggle(SkyClkProfile profile, SkyClkModule module);
     void openValueChoiceGui(tsl::elm::ListItem *listItem, std::uint32_t currentValue, const ValueRange &range, const std::string &categoryName,
                             ValueChoiceListener listener, const ValueThresholds &thresholds = ValueThresholds(), bool enableThresholds = false,
                             const std::map<std::uint32_t, std::string> &labels = {}, const std::vector<NamedValue> &namedValues = {},
                             bool showDefaultValue = true);
     std::string formatValueDisplay(std::uint32_t value, const std::vector<NamedValue> &namedValues, const std::string &suffix, std::uint32_t divisor,
                                    int decimalPlaces);
-    void addModuleListItemValue(HocClkProfile profile, HocClkModule module, const std::string &categoryName, std::uint32_t min, std::uint32_t max,
+    void addModuleListItemValue(SkyClkProfile profile, SkyClkModule module, const std::string &categoryName, std::uint32_t min, std::uint32_t max,
                                 std::uint32_t step, const std::string &suffix, std::uint32_t divisor, int decimalPlaces, ValueThresholds thresholds,
                                 std::vector<NamedValue> namedValues = {}, bool showDefaultValue = true);
-    void addGovernorSection(HocClkProfile profile);
-    void addProfileUI(HocClkProfile profile);
+    void addGovernorSection(SkyClkProfile profile);
+    void addProfileUI(SkyClkProfile profile);
 
     public:
-    AppProfileGui(std::uint64_t applicationId, HocClkTitleProfileList *profileList);
+    AppProfileGui(std::uint64_t applicationId, SkyClkTitleProfileList *profileList);
     ~AppProfileGui();
     void listUI() override;
     static void changeTo(std::uint64_t applicationId);

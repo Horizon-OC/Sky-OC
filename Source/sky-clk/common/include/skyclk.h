@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Souldbminer, Lightos_ and Horizon OC Contributors
+ * Copyright (c) Souldbminer, Lightos_ and Sky OC Contributors
  *
  * This program is free software; you can redistribute it and/or modify it
  * under the terms and conditions of the GNU General Public License,
@@ -42,13 +42,13 @@ extern "C" {
 // typedef std::int16_t s16;
 // typedef std::uint16_t u16;
 
-#include "hocclk/ipc.h"
-#include "hocclk/board.h"
-#include "hocclk/clock_manager.h"
-#include "hocclk/apm.h"
-#include "hocclk/config.h"
-#include "hocclk/errors.h"
-#include "hocclk/result.hpp"
+#include "skyclk/ipc.h"
+#include "skyclk/board.h"
+#include "skyclk/clock_manager.h"
+#include "skyclk/apm.h"
+#include "skyclk/config.h"
+#include "skyclk/errors.h"
+#include "skyclk/result.hpp"
 
 #ifdef __cplusplus
 }

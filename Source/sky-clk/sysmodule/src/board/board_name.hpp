@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Souldbminer, Lightos_ and Horizon OC Contributors
+ * Copyright (c) Souldbminer, Lightos_ and Sky OC Contributors
  *
  * This program is free software; you can redistribute it and/or modify it
  * under the terms and conditions of the GNU General Public License,
@@ -25,14 +25,14 @@
  */
 
 #pragma once
-#include <hocclk.h>
+#include <skyclk.h>
 #include <switch.h>
 
 namespace board {
 
-    const char *GetModuleName(HocClkModule module, bool pretty);
-    const char *GetProfileName(HocClkProfile profile, bool pretty);
-    const char *GetThermalSensorName(HocClkThermalSensor sensor, bool pretty);
-    const char *GetPowerSensorName(HocClkPowerSensor sensor, bool pretty);
+    const char *GetModuleName(SkyClkModule module, bool pretty);
+    const char *GetProfileName(SkyClkProfile profile, bool pretty);
+    const char *GetThermalSensorName(SkyClkThermalSensor sensor, bool pretty);
+    const char *GetPowerSensorName(SkyClkPowerSensor sensor, bool pretty);
 
 }  // namespace board

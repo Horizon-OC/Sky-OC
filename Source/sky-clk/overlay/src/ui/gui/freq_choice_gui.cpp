@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Souldbminer, Lightos_ and Horizon OC Contributors
+ * Copyright (c) Souldbminer, Lightos_ and Sky OC Contributors
  *
  * This program is free software; you can redistribute it and/or modify it
  * under the terms and conditions of the GNU General Public License,
@@ -29,7 +29,7 @@
 #include "freq_choice_gui.h"
 #include "ult_ext.h"
 
-FreqChoiceGui::FreqChoiceGui(std::uint32_t selectedHz, std::uint32_t *hzList, std::uint32_t hzCount, HocClkModule module, FreqChoiceListener listener,
+FreqChoiceGui::FreqChoiceGui(std::uint32_t selectedHz, std::uint32_t *hzList, std::uint32_t hzCount, SkyClkModule module, FreqChoiceListener listener,
                              bool checkMax, std::map<uint32_t, std::string> labels) {
     this->selectedHz = selectedHz;
     this->hzList = hzList;
@@ -45,7 +45,7 @@ FreqChoiceGui::~FreqChoiceGui() {
 
 tsl::elm::ListItem *FreqChoiceGui::createFreqListItem(std::uint32_t hz, bool selected) {
     std::string text;
-    if (module == HocClkModule_MEM)
+    if (module == SkyClkModule_MEM)
         text = formatListFreqHzMem(hz, RamDisplayUnit_MHz);
     else
         text = formatListFreqHz(hz);
@@ -81,7 +81,7 @@ tsl::elm::ListItem *FreqChoiceGui::createFreqListItem(std::uint32_t hz, bool sel
 
 void FreqChoiceGui::listUI() {
     // Header based on CPU/GPU/MEM module
-    std::string moduleName = hocclkFormatModule(this->module, false);
+    std::string moduleName = skyclkFormatModule(this->module, false);
     this->listElement->addItem(new tsl::elm::CategoryHeader(moduleName));
 
     // Default option

@@ -1,6 +1,6 @@
 /*
  *
- * Copyright (c) Souldbminer, Lightos_ and Horizon OC Contributors
+ * Copyright (c) Souldbminer, Lightos_ and Sky OC Contributors
  *
  * This program is free software; you can redistribute it and/or modify it
  * under the terms and conditions of the GNU General Public License,
@@ -40,14 +40,14 @@ void MiscGui::listUI() {
     this->listElement->addItem(new tsl::elm::CategoryHeader("Plugin"));
 
     char version[64] = {};
-    if (R_SUCCEEDED(hocclkIpcGetVersionString(version, sizeof(version)))) {
+    if (R_SUCCEEDED(skyclkIpcGetVersionString(version, sizeof(version)))) {
         tsl::elm::ListItem *versionItem = new tsl::elm::ListItem("Version:");
         versionItem->setValue(version);
         this->listElement->addItem(versionItem);
     }
 
     u32 apiVersion = 0;
-    if (R_SUCCEEDED(hocclkIpcGetAPIVersion(&apiVersion))) {
+    if (R_SUCCEEDED(skyclkIpcGetAPIVersion(&apiVersion))) {
         char apiBuf[16];
         snprintf(apiBuf, sizeof(apiBuf), "%u", apiVersion);
         tsl::elm::ListItem *apiItem = new tsl::elm::ListItem("API version:");

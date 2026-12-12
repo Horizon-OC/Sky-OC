@@ -36,5 +36,6 @@ void rgltrCloseSession(RgltrSession *session);
 Result rgltrGetVoltage(RgltrSession *session, u32 *out_volt);
 Result rgltrGetPowerModuleNumLimit(u32 *out);
 Result rgltrGetVoltageEnabled(RgltrSession *session, u32 *out);
-Result rgltrRequestVoltage(RgltrSession *session, u32 microvolt);
+/* Requests a voltage range in microvolts (Switch 2 PCV format, see rgltr_services.cpp) */
+Result rgltrRequestVoltage(RgltrSession *session, u32 min_uv, u32 max_uv);
 Result rgltrCancelVoltageRequest(RgltrSession *session);

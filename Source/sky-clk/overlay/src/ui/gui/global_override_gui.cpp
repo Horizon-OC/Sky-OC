@@ -1,6 +1,6 @@
 /*
  *
- * Copyright (c) Souldbminer, Lightos and Horizon OC Contributors
+ * Copyright (c) Souldbminer, Lightos and Sky OC Contributors
  *
  * This program is free software; you can redistribute it and/or modify it
  * under the terms and conditions of the GNU General Public License,
@@ -25,20 +25,20 @@
 
 GlobalOverrideGui::GlobalOverrideGui()
 {
-    for (std::uint16_t m = 0; m < HocClkModule_EnumMax; m++) {
+    for (std::uint16_t m = 0; m < SkyClkModule_EnumMax; m++) {
         this->listItems[m] = nullptr;
         this->listHz[m] = 0;
     }
 }
 
-void GlobalOverrideGui::openFreqChoiceGui(HocClkModule module)
+void GlobalOverrideGui::openFreqChoiceGui(SkyClkModule module)
 {
-    std::uint32_t hzList[HOCCLK_FREQ_LIST_MAX];
+    std::uint32_t hzList[SKYCLK_FREQ_LIST_MAX];
     std::uint32_t hzCount;
     Result rc =
-    hocclkIpcGetFreqList(module, &hzList[0], HOCCLK_FREQ_LIST_MAX, &hzCount);
+    skyclkIpcGetFreqList(module, &hzList[0], SKYCLK_FREQ_LIST_MAX, &hzCount);
     if (R_FAILED(rc)) {
-        FatalGui::openWithResultCode("hocclkIpcGetFreqList", rc);
+        FatalGui::openWithResultCode("skyclkIpcGetFreqList", rc);
         return;
     }
 
@@ -48,9 +48,9 @@ void GlobalOverrideGui::openFreqChoiceGui(HocClkModule module)
     tsl::changeTo<FreqChoiceGui>(
     this->context->overrideFreqs[module], hzList, hzCount, module,
     [this, module](std::uint32_t hz) {
-        Result rc = hocclkIpcSetOverride(module, hz);
+        Result rc = skyclkIpcSetOverride(module, hz);
         if (R_FAILED(rc)) {
-            FatalGui::openWithResultCode("hocclkIpcSetOverride", rc);
+            FatalGui::openWithResultCode("skyclkIpcSetOverride", rc);
             return false;
         }
 
@@ -91,7 +91,7 @@ void GlobalOverrideGui::openValueChoiceGui(
 }
 
 void GlobalOverrideGui::addModuleListItemValue(
-    HocClkModule module,
+    SkyClkModule module,
     const std::string& categoryName,
     std::uint32_t min,
     std::uint32_t max,
@@ -111,7 +111,7 @@ void GlobalOverrideGui::addModuleListItemValue(
     }
 
     tsl::elm::ListItem* listItem =
-        new tsl::elm::ListItem(hocclkFormatModule(module, true));
+        new tsl::elm::ListItem(skyclkFormatModule(module, true));
 
     listItem->setValue(FREQ_DEFAULT_TEXT);
 
@@ -187,12 +187,12 @@ void GlobalOverrideGui::addModuleListItemValue(
                         }
 
                         Result rc =
-                            hocclkIpcSetOverride(module, this->context->overrideFreqs[module]);
+                            skyclkIpcSetOverride(module, this->context->overrideFreqs[module]);
 
                         if (R_FAILED(rc))
                         {
                             FatalGui::openWithResultCode(
-                                "hocclkIpcSetOverride", rc);
+                                "skyclkIpcSetOverride", rc);
                             return false;
                         }
 
@@ -219,11 +219,11 @@ void GlobalOverrideGui::addModuleListItemValue(
                 this->listHz[module] = 0;
                 listItem->setValue(FREQ_DEFAULT_TEXT);
 
-                Result rc = hocclkIpcSetOverride(module, 0);
+                Result rc = skyclkIpcSetOverride(module, 0);
 
                 if (R_FAILED(rc))
                 {
-                    FatalGui::openWithResultCode("hocclkIpcSetOverride", rc);
+                    FatalGui::openWithResultCode("skyclkIpcSetOverride", rc);
                     return false;
                 }
 
@@ -238,20 +238,20 @@ void GlobalOverrideGui::addModuleListItemValue(
     this->listItems[module] = listItem;
 }
 
-void GlobalOverrideGui::addModuleListItem(HocClkModule module)
+void GlobalOverrideGui::addModuleListItem(SkyClkModule module)
 {
     tsl::elm::ListItem *listItem =
-    new tsl::elm::ListItem(hocclkFormatModule(module, true));
+    new tsl::elm::ListItem(skyclkFormatModule(module, true));
     const RamDisplayUnit memUnit = RamDisplayUnit_MHz;
-    listItem->setValue(module == HocClkModule_MEM ? formatListFreqMem(0, memUnit) : formatListFreqMHz(0));
+    listItem->setValue(module == SkyClkModule_MEM ? formatListFreqMem(0, memUnit) : formatListFreqMHz(0));
     listItem->setClickListener([this, module](u64 keys) {
         if ((keys & HidNpadButton_A) == HidNpadButton_A) {
             this->openFreqChoiceGui(module);
             return true;
         } else if ((keys & HidNpadButton_Y) == HidNpadButton_Y) {
-            Result rc = hocclkIpcSetOverride(module, 0);
+            Result rc = skyclkIpcSetOverride(module, 0);
             if (R_FAILED(rc)) {
-                FatalGui::openWithResultCode("hocclkIpcSetOverride", rc);
+                FatalGui::openWithResultCode("skyclkIpcSetOverride", rc);
                 return false;
             }
 
@@ -259,7 +259,7 @@ void GlobalOverrideGui::addModuleListItem(HocClkModule module)
             this->context->overrideFreqs[module] = 0;
             this->listHz[module] = 0;
 
-            this->listItems[module]->setValue(module == HocClkModule_MEM ? formatListFreqMem(0, RamDisplayUnit_MHz) : formatListFreqHz(0));
+            this->listItems[module]->setValue(module == SkyClkModule_MEM ? formatListFreqMem(0, RamDisplayUnit_MHz) : formatListFreqHz(0));
 
             return true;
         }
@@ -270,18 +270,18 @@ void GlobalOverrideGui::addModuleListItem(HocClkModule module)
     this->listItems[module] = listItem;
 }
 
-void GlobalOverrideGui::addModuleToggleItem(HocClkModule module)
+void GlobalOverrideGui::addModuleToggleItem(SkyClkModule module)
 {
-    const char *moduleName = hocclkFormatModule(module, true);
+    const char *moduleName = skyclkFormatModule(module, true);
     bool isOn = this->listHz[module];
 
     tsl::elm::ToggleListItem *toggle =
     new tsl::elm::ToggleListItem(moduleName, isOn);
 
     toggle->setStateChangedListener([this, module, toggle](bool state) {
-        Result rc = hocclkIpcSetOverride(module, state ? 1 : 0);
+        Result rc = skyclkIpcSetOverride(module, state ? 1 : 0);
         if (R_FAILED(rc)) {
-            FatalGui::openWithResultCode("hocclkIpcSetProfiles", rc);
+            FatalGui::openWithResultCode("skyclkIpcSetProfiles", rc);
         }
         this->lastContextUpdate = armGetSystemTick();
         this->context->overrideFreqs[module] = 0;
@@ -323,8 +323,8 @@ public:
             int shift = kAll[i].shift;
             bar->setValueChangedListener([this, shift](u8 value) {
                 this->packed = (this->packed & ~(0xFFu << shift)) | ((u32)value << shift);
-                Result rc = hocclkIpcSetOverride(HocClkModule_Governor, this->packed);
-                if (R_FAILED(rc)) FatalGui::openWithResultCode("hocclkIpcSetOverride", rc);
+                Result rc = skyclkIpcSetOverride(SkyClkModule_Governor, this->packed);
+                if (R_FAILED(rc)) FatalGui::openWithResultCode("skyclkIpcSetOverride", rc);
                 this->lastContextUpdate = armGetSystemTick();
             });
             this->listElement->addItem(bar);
@@ -337,7 +337,7 @@ void GlobalOverrideGui::addGovernorSection() {
     item->setValue("→"); // right arrow
     item->setClickListener([this](u64 keys) {
         if (keys & HidNpadButton_A) {
-            u32 packed = this->context ? this->context->overrideFreqs[HocClkModule_Governor] : 0;
+            u32 packed = this->context ? this->context->overrideFreqs[SkyClkModule_Governor] : 0;
             tsl::changeTo<GovernorOverrideSubMenuGui>(packed);
             return true;
         }
@@ -354,9 +354,9 @@ void GlobalOverrideGui::listUI()
 
     this->listElement->addItem(new tsl::elm::CategoryHeader(
     "Temporary Overrides " + ult::DIVIDER_SYMBOL + "  Reset"));
-    this->addModuleListItem(HocClkModule_CPU);
-    this->addModuleListItem(HocClkModule_GPU);
-    this->addModuleListItem(HocClkModule_MEM);
+    this->addModuleListItem(SkyClkModule_CPU);
+    this->addModuleListItem(SkyClkModule_GPU);
+    this->addModuleListItem(SkyClkModule_MEM);
     // Display refresh-rate override was removed with the config payload (MaxDisplayClockH / OverwriteRefreshRate).
 
     this->addGovernorSection();
@@ -369,8 +369,8 @@ void GlobalOverrideGui::refresh()
     if (!this->context)
         return;
 
-    for (std::uint16_t m = 0; m < HocClkModule_EnumMax; m++) {
-        if (m == HocClkModule_Governor) {
+    for (std::uint16_t m = 0; m < SkyClkModule_EnumMax; m++) {
+        if (m == SkyClkModule_Governor) {
             this->listHz[m] = this->context->overrideFreqs[m];
             continue;
         }
@@ -378,7 +378,7 @@ void GlobalOverrideGui::refresh()
         if (this->listItems[m] != nullptr &&
             this->listHz[m] != this->context->overrideFreqs[m]) {
 
-            auto it = this->customFormatModules.find((HocClkModule)m);
+            auto it = this->customFormatModules.find((SkyClkModule)m);
             if (it != this->customFormatModules.end()) {
                 std::string suffix = std::get<0>(it->second);
                 std::uint32_t divisor = std::get<1>(it->second);
@@ -400,7 +400,7 @@ void GlobalOverrideGui::refresh()
                 }
             } else {
                 this->listItems[m]->setValue(
-                    m == HocClkModule_MEM
+                    m == SkyClkModule_MEM
                         ? formatListFreqHzMem(this->context->overrideFreqs[m], RamDisplayUnit_MHz)
                         : formatListFreqHz(this->context->overrideFreqs[m]));
             }

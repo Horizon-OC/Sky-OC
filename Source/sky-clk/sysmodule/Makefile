@@ -1,5 +1,5 @@
 #---------------------------------------------------------------------------------
-# hoc-clk: Horizon OC clock plugin for Switch 2, built as a kaiHEN plugin (NSO)
+# hoc-clk: Sky OC clock plugin for Switch 2, built as a kaiHEN plugin (NSO)
 # with libounce.
 #
 #   make            builds sky-clk.nso
@@ -18,7 +18,7 @@ endif
 include $(DEVKITPRO)/libounce/switch2_rules
 
 # kaiHEN names a plugin by its /kaihen/plugins/<name>.nso filename; the overlay
-# client opens HOCCLK_KAIHEN_PLUGIN_NAME (common/include/hocclk/kaihen_proto.h), so the
+# client opens SKYCLK_KAIHEN_PLUGIN_NAME (common/include/skyclk/kaihen_proto.h), so the
 # two must match.
 TARGET          := sky-clk
 CONFIG_DIR      := sky-oc

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Souldbminer, Lightos_ and Horizon OC Contributors
+ * Copyright (c) Souldbminer, Lightos_ and Sky OC Contributors
  *
  * This program is free software; you can redistribute it and/or modify it
  * under the terms and conditions of the GNU General Public License,
@@ -26,7 +26,7 @@
 
 #include <battery.h>
 #include <cmath>
-#include <hocclk.h>
+#include <skyclk.h>
 #include <max17050.h>
 #include <switch.h>
 #include <temps.hpp>
@@ -39,20 +39,20 @@
 
 namespace board {
 
-    s32 GetTemperatureMilli(HocClkThermalSensor sensor) {
+    s32 GetTemperatureMilli(SkyClkThermalSensor sensor) {
         s32 millis = 0;
         BatteryChargeInfo info;
 
         switch (sensor) {
-            case HocClkThermalSensor_SOC: {
+            case SkyClkThermalSensor_SOC: {
                 millis = hos::temps::GetSoc();
                 break;
             }
-            case HocClkThermalSensor_PCB: {
+            case SkyClkThermalSensor_PCB: {
                 millis = hos::temps::GetPcb();
                 break;
             }
-            case HocClkThermalSensor_Skin: {
+            case SkyClkThermalSensor_Skin: {
                 if (HOSSVC_HAS_TC) {
                     Result rc;
                     rc = tcGetSkinTemperatureMilliC(&millis);
@@ -60,51 +60,51 @@ namespace board {
                 }
                 break;
             }
-            case HocClkThermalSensor_Battery: {
+            case SkyClkThermalSensor_Battery: {
                 batteryInfoGetChargeInfo(&info);
                 millis = batteryInfoGetTemperatureMiliCelsius(&info);
                 break;
             }
-            case HocClkThermalSensor_PMIC: {
+            case SkyClkThermalSensor_PMIC: {
                 millis = 50000;
                 break;
             }
-            case HocClkThermalSensor_CPU: {
+            case SkyClkThermalSensor_CPU: {
                 millis = hos::temps::GetCpu();
                 break;
             }
-            case HocClkThermalSensor_GPU: {
+            case SkyClkThermalSensor_GPU: {
                 millis = hos::temps::GetGpu();
                 break;
             }
-            case HocClkThermalSensor_MEM:
-            case HocClkThermalSensor_PLLX:
-            case HocClkThermalSensor_DRAM: {
+            case SkyClkThermalSensor_MEM:
+            case SkyClkThermalSensor_PLLX:
+            case SkyClkThermalSensor_DRAM: {
                 millis = hos::temps::GetPllx();
                 break;
             }
-            case HocClkThermalSensor_AO: {
+            case SkyClkThermalSensor_AO: {
                 millis = hos::temps::GetAo();
                 break;
             }
-            case HocClkThermalSensor_BQ24193:
+            case SkyClkThermalSensor_BQ24193:
                 break;
             default: {
-                ASSERT_ENUM_VALID(HocClkThermalSensor, sensor);
+                ASSERT_ENUM_VALID(SkyClkThermalSensor, sensor);
             }
         }
 
         return std::max(0, millis);
     }
 
-    s32 GetPowerMw(HocClkPowerSensor sensor) {
+    s32 GetPowerMw(SkyClkPowerSensor sensor) {
         switch (sensor) {
-            case HocClkPowerSensor_Now:
+            case SkyClkPowerSensor_Now:
                 return max17050PowerNow();
-            case HocClkPowerSensor_Avg:
+            case SkyClkPowerSensor_Avg:
                 return max17050PowerAvg();
             default:
-                ASSERT_ENUM_VALID(HocClkPowerSensor, sensor);
+                ASSERT_ENUM_VALID(SkyClkPowerSensor, sensor);
         }
 
         return 0;

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Souldbminer, Lightos_ and Horizon OC Contributors
+ * Copyright (c) Souldbminer, Lightos_ and Sky OC Contributors
  *
  * This program is free software; you can redistribute it and/or modify it
  * under the terms and conditions of the GNU General Public License,
@@ -24,31 +24,31 @@
  * --------------------------------------------------------------------------
  */
 
-#include <hocclk.h>
+#include <skyclk.h>
 #include <switch.h>
 
 #include "board.hpp"
 
 namespace board {
 
-    const char *GetModuleName(HocClkModule module, bool pretty) {
-        ASSERT_ENUM_VALID(HocClkModule, module);
-        return hocclkFormatModule(module, pretty);
+    const char *GetModuleName(SkyClkModule module, bool pretty) {
+        ASSERT_ENUM_VALID(SkyClkModule, module);
+        return skyclkFormatModule(module, pretty);
     }
 
-    const char *GetProfileName(HocClkProfile profile, bool pretty) {
-        ASSERT_ENUM_VALID(HocClkProfile, profile);
-        return hocclkFormatProfile(profile, pretty);
+    const char *GetProfileName(SkyClkProfile profile, bool pretty) {
+        ASSERT_ENUM_VALID(SkyClkProfile, profile);
+        return skyclkFormatProfile(profile, pretty);
     }
 
-    const char *GetThermalSensorName(HocClkThermalSensor sensor, bool pretty) {
-        ASSERT_ENUM_VALID(HocClkThermalSensor, sensor);
-        return hocclkFormatThermalSensor(sensor, pretty);
+    const char *GetThermalSensorName(SkyClkThermalSensor sensor, bool pretty) {
+        ASSERT_ENUM_VALID(SkyClkThermalSensor, sensor);
+        return skyclkFormatThermalSensor(sensor, pretty);
     }
 
-    const char *GetPowerSensorName(HocClkPowerSensor sensor, bool pretty) {
-        ASSERT_ENUM_VALID(HocClkPowerSensor, sensor);
-        return hocclkFormatPowerSensor(sensor, pretty);
+    const char *GetPowerSensorName(SkyClkPowerSensor sensor, bool pretty) {
+        ASSERT_ENUM_VALID(SkyClkPowerSensor, sensor);
+        return skyclkFormatPowerSensor(sensor, pretty);
     }
 
 }  // namespace board

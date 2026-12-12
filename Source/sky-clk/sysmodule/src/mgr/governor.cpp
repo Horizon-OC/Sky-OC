@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Souldbminer, Lightos and Horizon OC Contributors
+ * Copyright (c) Souldbminer, Lightos and Sky OC Contributors
  *
  * This program is free software; you can redistribute it and/or modify it
  * under the terms and conditions of the GNU General Public License,
@@ -16,7 +16,7 @@
  */
 
 #include "governor.hpp"
-#include <hocclk/clock_manager.h>
+#include <skyclk/clock_manager.h>
 
 namespace mgr {
 
@@ -24,19 +24,19 @@ namespace mgr {
 #define STEP_UTIL_DEFAULT 900      // multiplier for step calculations (max freq at 90% load)
 
     u64 GovernorPollNs() {
-        u64 ms = file::config::GetConfigValue(HocClkConfigValue_GovernorPollRateMs);
+        u64 ms = file::config::GetConfigValue(SkyClkConfigValue_GovernorPollRateMs);
         if (ms < 1 || ms > 50)
             ms = 5;
         return ms * 1'000'000ULL;
     }
 
     u32 GovernorDownHoldTicks() {
-        u64 ticks = file::config::GetConfigValue(HocClkConfigValue_GovernorDownHoldTicks);
+        u64 ticks = file::config::GetConfigValue(SkyClkConfigValue_GovernorDownHoldTicks);
         return (ticks <= 100) ? (u32)ticks : DOWN_HOLD_TICKS_DEFAULT;
     }
 
     u32 GovernorStepUtil() {
-        u64 step = file::config::GetConfigValue(HocClkConfigValue_GovernorStepUtil);
+        u64 step = file::config::GetConfigValue(SkyClkConfigValue_GovernorStepUtil);
         if (step < 100 || step > 1500)
             step = STEP_UTIL_DEFAULT;
         return (u32)step;
@@ -54,11 +54,11 @@ namespace mgr {
     Thread governorTHREAD;
 
     void HandleGovernor(uint32_t targetHz) {
-        u32 tempTargetHz = mgr::gContext.overrideFreqs[HocClkModule_Governor];
+        u32 tempTargetHz = mgr::gContext.overrideFreqs[SkyClkModule_Governor];
         if (!tempTargetHz) {
-            tempTargetHz = file::config::GetAutoClockHz(mgr::gContext.applicationId, HocClkModule_Governor, mgr::gContext.profile, true);
+            tempTargetHz = file::config::GetAutoClockHz(mgr::gContext.applicationId, SkyClkModule_Governor, mgr::gContext.profile, true);
             if (!tempTargetHz)
-                tempTargetHz = file::config::GetAutoClockHz(HOCCLK_GLOBAL_PROFILE_TID, HocClkModule_Governor, mgr::gContext.profile, true);
+                tempTargetHz = file::config::GetAutoClockHz(SKYCLK_GLOBAL_PROFILE_TID, SkyClkModule_Governor, mgr::gContext.profile, true);
         }
 
         auto resolve = [](u8 app, u8 temp) -> u8 {
@@ -108,12 +108,12 @@ namespace mgr {
         return table.count - 1;
     }
 
-    u32 ResolveTargetHz(HocClkModule module) {
+    u32 ResolveTargetHz(SkyClkModule module) {
         u32 hz = mgr::gContext.overrideFreqs[module];
         if (!hz)
             hz = file::config::GetAutoClockHz(mgr::gContext.applicationId, module, mgr::gContext.profile, false);
         if (!hz)
-            hz = file::config::GetAutoClockHz(HOCCLK_GLOBAL_PROFILE_TID, module, mgr::gContext.profile, false);
+            hz = file::config::GetAutoClockHz(SKYCLK_GLOBAL_PROFILE_TID, module, mgr::gContext.profile, false);
         return hz;
     }
 
@@ -150,14 +150,14 @@ namespace mgr {
                 } else {
                     isCpuGovernorInBoostMode = false;
 
-                    auto &table = mgr::gFreqTable[HocClkModule_CPU];
+                    auto &table = mgr::gFreqTable[SkyClkModule_CPU];
                     std::scoped_lock lock{ mgr::gContextMutex };
 
-                    u32 cpuLoad = board::GetPartLoad(HocClkPartLoad_CPUMax);
+                    u32 cpuLoad = board::GetPartLoad(SkyClkPartLoad_CPUMax);
                     u32 tableMaxHz = table.list[table.count - 1];
                     u32 desiredHz = SchedutilTargetHz(cpuLoad, tableMaxHz);
-                    u32 targetHz = ResolveTargetHz(HocClkModule_CPU);
-                    u32 maxHz = mgr::GetMaxAllowedHz(HocClkModule_CPU, mgr::gContext.profile);
+                    u32 targetHz = ResolveTargetHz(SkyClkModule_CPU);
+                    u32 maxHz = mgr::GetMaxAllowedHz(SkyClkModule_CPU, mgr::gContext.profile);
 
                     if (targetHz && desiredHz > targetHz)
                         desiredHz = targetHz;
@@ -176,17 +176,17 @@ namespace mgr {
                         cpuDownHoldRemaining--;
 
                     if (++cpuTick > 50) {
-                        minHz = file::config::GetConfigValue(HocClkConfigValue_CpuGovernorMinimumFreq);
+                        minHz = file::config::GetConfigValue(SkyClkConfigValue_CpuGovernorMinimumFreq);
                         cpuTick = 0;
                     }
 
                     if (newHz < minHz)
                         newHz = minHz;
 
-                    if ((!goingDown || (cpuDownHoldRemaining == 0)) && mgr::IsAssignableHz(HocClkModule_CPU, newHz)) {
-                        board::SetHz(HocClkModule_CPU, newHz);
-                        mgr::gContext.freqs[HocClkModule_CPU] = newHz;
-                        mgr::gContext.stable.freqs[HocClkModule_CPU] = newHz;
+                    if ((!goingDown || (cpuDownHoldRemaining == 0)) && mgr::IsAssignableHz(SkyClkModule_CPU, newHz)) {
+                        board::SetHz(SkyClkModule_CPU, newHz);
+                        mgr::gContext.freqs[SkyClkModule_CPU] = newHz;
+                        mgr::gContext.stable.freqs[SkyClkModule_CPU] = newHz;
                         cpuLastHz = newHz;
                     }
                 }
@@ -197,14 +197,14 @@ namespace mgr {
             }
 
             if (isGpuGovernorEnabled) {
-                auto &table = mgr::gFreqTable[HocClkModule_GPU];
+                auto &table = mgr::gFreqTable[SkyClkModule_GPU];
                 std::scoped_lock lock{ mgr::gContextMutex };
 
-                u32 gpuLoad = board::GetPartLoad(HocClkPartLoad_GPU);
+                u32 gpuLoad = board::GetPartLoad(SkyClkPartLoad_GPU);
                 u32 tableMaxHz = table.list[table.count - 1];
                 u32 desiredHz = SchedutilTargetHz(gpuLoad, tableMaxHz);
-                u32 targetHz = ResolveTargetHz(HocClkModule_GPU);
-                u32 maxHz = mgr::GetMaxAllowedHz(HocClkModule_GPU, mgr::gContext.profile);
+                u32 targetHz = ResolveTargetHz(SkyClkModule_GPU);
+                u32 maxHz = mgr::GetMaxAllowedHz(SkyClkModule_GPU, mgr::gContext.profile);
 
                 if (targetHz && desiredHz > targetHz)
                     desiredHz = targetHz;
@@ -222,10 +222,10 @@ namespace mgr {
                 if (gpuDownHoldRemaining > 0)
                     gpuDownHoldRemaining--;
 
-                if ((!goingDown || (gpuDownHoldRemaining == 0)) && mgr::IsAssignableHz(HocClkModule_GPU, newHz)) {
-                    board::SetHz(HocClkModule_GPU, newHz);
-                    mgr::gContext.freqs[HocClkModule_GPU] = newHz;
-                    mgr::gContext.stable.freqs[HocClkModule_GPU] = newHz;
+                if ((!goingDown || (gpuDownHoldRemaining == 0)) && mgr::IsAssignableHz(SkyClkModule_GPU, newHz)) {
+                    board::SetHz(SkyClkModule_GPU, newHz);
+                    mgr::gContext.freqs[SkyClkModule_GPU] = newHz;
+                    mgr::gContext.stable.freqs[SkyClkModule_GPU] = newHz;
                     gpuLastHz = newHz;
                 }
             } else {

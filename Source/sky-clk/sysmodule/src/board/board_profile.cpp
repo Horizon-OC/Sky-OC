@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Souldbminer, Lightos_ and Horizon OC Contributors
+ * Copyright (c) Souldbminer, Lightos_ and Sky OC Contributors
  *
  * This program is free software; you can redistribute it and/or modify it
  * under the terms and conditions of the GNU General Public License,
@@ -24,7 +24,7 @@
  * --------------------------------------------------------------------------
  */
 
-#include <hocclk.h>
+#include <skyclk.h>
 #include <switch.h>
 
 #include "../hos/apm_ext.hpp"
@@ -33,13 +33,13 @@
 
 namespace board {
 
-    HocClkProfile GetProfile() {
+    SkyClkProfile GetProfile() {
         u32 mode = 0;
         Result rc = apmExtGetPerformanceMode(&mode);
         ASSERT_RESULT_OK(rc, "apmExtGetPerformanceMode");
 
         if (mode) {
-            return HocClkProfile_Docked;
+            return SkyClkProfile_Docked;
         }
 
         PsmChargerType chargerType;
@@ -48,12 +48,12 @@ namespace board {
         ASSERT_RESULT_OK(rc, "psmGetChargerType");
 
         if (chargerType == PsmChargerType_EnoughPower) {
-            return HocClkProfile_HandheldChargingOfficial;
+            return SkyClkProfile_HandheldChargingOfficial;
         } else if (chargerType == PsmChargerType_LowPower) {
-            return HocClkProfile_HandheldChargingUSB;
+            return SkyClkProfile_HandheldChargingUSB;
         }
 
-        return HocClkProfile_Handheld;
+        return SkyClkProfile_Handheld;
     }
 
 }  // namespace board

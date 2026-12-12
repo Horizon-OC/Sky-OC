@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Souldbminer, Lightos_ and Horizon OC Contributors
+ * Copyright (c) Souldbminer, Lightos_ and Sky OC Contributors
  *
  * This program is free software; you can redistribute it and/or modify it
  * under the terms and conditions of the GNU General Public License,
@@ -34,95 +34,95 @@
 
 typedef enum
 {
-    HocClkSocType_Drake = 0,      // T239, found in Switch 2. Maybe someday... THAT DAY IS TODAY!
-    HocClkSocType_EnumMax
-} HocClkSocType;
+    SkyClkSocType_Drake = 0,      // T239, found in Switch 2. Maybe someday... THAT DAY IS TODAY!
+    SkyClkSocType_EnumMax
+} SkyClkSocType;
 
 typedef enum
 {
-    HocClkConsoleType_Icosa = 0, // V1
-    HocClkConsoleType_Iowa,      // V2
-    HocClkConsoleType_Hoag,      // Lite
-    HocClkConsoleType_Aula,      // OLED
-    HocClkConsoleType_EnumMax,
-} HocClkConsoleType;
+    SkyClkConsoleType_Icosa = 0, // V1
+    SkyClkConsoleType_Iowa,      // V2
+    SkyClkConsoleType_Hoag,      // Lite
+    SkyClkConsoleType_Aula,      // OLED
+    SkyClkConsoleType_EnumMax,
+} SkyClkConsoleType;
 
 typedef enum {
-    HocClkVoltage_SOC = 0, // VDD_SOC rail. 
-    HocClkVoltage_EMCVDD2, // DRAM VDD2 rail
-    HocClkVoltage_CPU,     // CPU rail
-    HocClkVoltage_GPU,     // GPU rail
-    HocClkVoltage_EMCVDDQ, // DRAM VDDQ rail
-    HocClkVoltage_Display, // Display rail
-    HocClkVoltage_Battery, // Battery voltage
-    HocClkVoltage_EnumMax,
-} HocClkVoltage;
+    SkyClkVoltage_SOC = 0, // VDD_SOC rail. 
+    SkyClkVoltage_EMCVDD2, // DRAM VDD2 rail
+    SkyClkVoltage_CPU,     // CPU rail
+    SkyClkVoltage_GPU,     // GPU rail
+    SkyClkVoltage_EMCVDDQ, // DRAM VDDQ rail
+    SkyClkVoltage_Display, // Display rail
+    SkyClkVoltage_Battery, // Battery voltage
+    SkyClkVoltage_EnumMax,
+} SkyClkVoltage;
 
 typedef enum
 {
-    HocClkProfile_Handheld = 0,
-    HocClkProfile_HandheldCharging, // Not a real profile, just a marker
-    HocClkProfile_HandheldChargingUSB,
-    HocClkProfile_HandheldChargingOfficial,
-    HocClkProfile_Docked, // Not shown on Lites
-    HocClkProfile_EnumMax
-} HocClkProfile;
+    SkyClkProfile_Handheld = 0,
+    SkyClkProfile_HandheldCharging, // Not a real profile, just a marker
+    SkyClkProfile_HandheldChargingUSB,
+    SkyClkProfile_HandheldChargingOfficial,
+    SkyClkProfile_Docked, // Not shown on Lites
+    SkyClkProfile_EnumMax
+} SkyClkProfile;
 
 typedef enum
 {
-    HocClkModule_CPU = 0, 
-    HocClkModule_GPU,
-    HocClkModule_MEM,
-    HocClkModule_Governor,
-    HocClkModule_Display,
-    HocClkModule_EnumMax,
-} HocClkModule;
+    SkyClkModule_CPU = 0, 
+    SkyClkModule_GPU,
+    SkyClkModule_MEM,
+    SkyClkModule_Governor,
+    SkyClkModule_Display,
+    SkyClkModule_EnumMax,
+} SkyClkModule;
 
 typedef enum
 {
-    HocClkThermalSensor_SOC = 0, // SoC temperature in millicelcius
-    HocClkThermalSensor_PCB,     // PCB temperature in millicelcius
-    HocClkThermalSensor_Skin,    // "Skin" temperature in millicelcius
-    HocClkThermalSensor_Battery, // Battery temperature in millicelcius
-    HocClkThermalSensor_PMIC, // Always return 50.0C, as thats the only reasonable value the PMIC sensor can generate
-    HocClkThermalSensor_CPU, // CPU temperature in millicelcius
-    HocClkThermalSensor_GPU, // GPU temperature in millicelcius
-    HocClkThermalSensor_MEM, // MEM temperature in millicelcius. Returns the PLLX sensor value on Mariko
-    HocClkThermalSensor_PLLX, // PLLX temperature in millicelcius
-    HocClkThermalSensor_AO, // AOTAG
-    HocClkThermalSensor_BQ24193, // BQ24193 temperature. Refer to BQ24193Temp for returned values
-    HocClkThermalSensor_DRAM, // DRAM die temperature from LPDDR4(X) MR4. Use in combination with PCB and AO to get accurate reading
-    HocClkThermalSensor_EnumMax
-} HocClkThermalSensor;
+    SkyClkThermalSensor_SOC = 0, // SoC temperature in millicelcius
+    SkyClkThermalSensor_PCB,     // PCB temperature in millicelcius
+    SkyClkThermalSensor_Skin,    // "Skin" temperature in millicelcius
+    SkyClkThermalSensor_Battery, // Battery temperature in millicelcius
+    SkyClkThermalSensor_PMIC, // Always return 50.0C, as thats the only reasonable value the PMIC sensor can generate
+    SkyClkThermalSensor_CPU, // CPU temperature in millicelcius
+    SkyClkThermalSensor_GPU, // GPU temperature in millicelcius
+    SkyClkThermalSensor_MEM, // MEM temperature in millicelcius. Returns the PLLX sensor value on Mariko
+    SkyClkThermalSensor_PLLX, // PLLX temperature in millicelcius
+    SkyClkThermalSensor_AO, // AOTAG
+    SkyClkThermalSensor_BQ24193, // BQ24193 temperature. Refer to BQ24193Temp for returned values
+    SkyClkThermalSensor_DRAM, // DRAM die temperature from LPDDR4(X) MR4. Use in combination with PCB and AO to get accurate reading
+    SkyClkThermalSensor_EnumMax
+} SkyClkThermalSensor;
 
 typedef enum
 {
-    HocClkPowerSensor_Now = 0,
-    HocClkPowerSensor_Avg,
-    HocClkPowerSensor_EnumMax
-} HocClkPowerSensor;
+    SkyClkPowerSensor_Now = 0,
+    SkyClkPowerSensor_Avg,
+    SkyClkPowerSensor_EnumMax
+} SkyClkPowerSensor;
 
 typedef enum
 {
-    HocClkPartLoad_EMC = 0,
-    HocClkPartLoad_EMCCpu,
-    HocClkPartLoad_GPU,
-    HocClkPartLoad_CPUMax,
-    HocClkPartLoad_BAT, // Battery raw charge percentage
-    HocClkPartLoad_FAN,
-    HocClkPartLoad_RamBWAll,
-    HocClkPartLoad_RamBWCpu,
-    HocClkPartLoad_RamBWGpu,
-    HocClkPartLoad_RamBWPeak, // Maximum possible RAM bandwidth
-    HocClkPartLoad_EnumMax
-} HocClkPartLoad;
+    SkyClkPartLoad_EMC = 0,
+    SkyClkPartLoad_EMCCpu,
+    SkyClkPartLoad_GPU,
+    SkyClkPartLoad_CPUMax,
+    SkyClkPartLoad_BAT, // Battery raw charge percentage
+    SkyClkPartLoad_FAN,
+    SkyClkPartLoad_RamBWAll,
+    SkyClkPartLoad_RamBWCpu,
+    SkyClkPartLoad_RamBWGpu,
+    SkyClkPartLoad_RamBWPeak, // Maximum possible RAM bandwidth
+    SkyClkPartLoad_EnumMax
+} SkyClkPartLoad;
 
 typedef enum {
-    HocClkSpeedo_CPU = 0,
-    HocClkSpeedo_GPU,
-    HocClkSpeedo_SOC,
-    HocClkSpeedo_EnumMax,
-} HocClkSpeedo;
+    SkyClkSpeedo_CPU = 0,
+    SkyClkSpeedo_GPU,
+    SkyClkSpeedo_SOC,
+    SkyClkSpeedo_EnumMax,
+} SkyClkSpeedo;
 
 typedef enum {
     GpuSchedulingMode_DoNotOverride = 0,
@@ -179,9 +179,9 @@ typedef enum {
 // 	// Found on 5.5" clones with AUO A055TAN02 (59.05A30.001) fake markings.
 // 	PANEL_OEM_CLONE       = 0x0000
 // 	//0x0F40 [40] 94 [0F], 5.5" clone
-// } HocClkDisplayPanel;
+// } SkyClkDisplayPanel;
 
-#define HOCCLK_ENUM_VALID(n, v) ((v) < n##_EnumMax)
+#define SKYCLK_ENUM_VALID(n, v) ((v) < n##_EnumMax)
 
 // Packed u32
 // Bits 0-7 - CPU
@@ -202,83 +202,83 @@ inline u8 GovernorStateVrr(u32 p) {
     return (u8)((p >> 16) & 0xFF);
 }
 
-static inline const char* hocclkFormatModule(HocClkModule module, bool pretty)
+static inline const char* skyclkFormatModule(SkyClkModule module, bool pretty)
 {
     switch(module)
     {
-        case HocClkModule_CPU:
+        case SkyClkModule_CPU:
             return pretty ? "CPU" : "cpu";
-        case HocClkModule_GPU:
+        case SkyClkModule_GPU:
             return pretty ? "GPU" : "gpu";
-        case HocClkModule_MEM:
+        case SkyClkModule_MEM:
             return pretty ? "Memory" : "mem";
-        case HocClkModule_Display:
+        case SkyClkModule_Display:
             return pretty ? "Display" : "display";
-        case HocClkModule_Governor:
+        case SkyClkModule_Governor:
             return pretty ? "Governor" : "governor";
         default:
             return "null";
     }
 }
 
-static inline const char* hocclkFormatThermalSensor(HocClkThermalSensor thermSensor, bool pretty)
+static inline const char* skyclkFormatThermalSensor(SkyClkThermalSensor thermSensor, bool pretty)
 {
     switch(thermSensor) {
-        case HocClkThermalSensor_SOC:
+        case SkyClkThermalSensor_SOC:
             return pretty ? "SOC" : "soc";
-        case HocClkThermalSensor_PCB:
+        case SkyClkThermalSensor_PCB:
             return pretty ? "PCB" : "pcb";
-        case HocClkThermalSensor_Skin:
+        case SkyClkThermalSensor_Skin:
             return pretty ? "Skin" : "skin";
-        case HocClkThermalSensor_Battery:
+        case SkyClkThermalSensor_Battery:
             return pretty ? "BAT" : "battery";
-        case HocClkThermalSensor_PMIC:
+        case SkyClkThermalSensor_PMIC:
             return pretty ? "PMIC" : "pmic";
-        case HocClkThermalSensor_CPU:
+        case SkyClkThermalSensor_CPU:
             return pretty ? "CPU" : "cpu";
-        case HocClkThermalSensor_GPU:
+        case SkyClkThermalSensor_GPU:
             return pretty ? "GPU" : "gpu";
-        case HocClkThermalSensor_MEM:
+        case SkyClkThermalSensor_MEM:
             return pretty ? "MEM" : "mem";
-        case HocClkThermalSensor_PLLX:
+        case SkyClkThermalSensor_PLLX:
             return pretty ? "PLLX" : "pllx";
-        case HocClkThermalSensor_AO:
+        case SkyClkThermalSensor_AO:
             return pretty ? "AO" : "ao";
-        case HocClkThermalSensor_BQ24193:
+        case SkyClkThermalSensor_BQ24193:
             return pretty ? "BQ24193" : "bq24193";
-        case HocClkThermalSensor_DRAM:
+        case SkyClkThermalSensor_DRAM:
             return pretty ? "DRAM" : "dram";
         default:
             return "unknown";
     }
 }
 
-static inline const char* hocclkFormatPowerSensor(HocClkPowerSensor powSensor, bool pretty)
+static inline const char* skyclkFormatPowerSensor(SkyClkPowerSensor powSensor, bool pretty)
 {
     switch(powSensor)
     {
-        case HocClkPowerSensor_Now:
+        case SkyClkPowerSensor_Now:
             return pretty ? "Now" : "now";
-        case HocClkPowerSensor_Avg:
+        case SkyClkPowerSensor_Avg:
             return pretty ? "Avg" : "avg";
         default:
             return "unknown";
     }
 }
 
-static inline const char* hocclkFormatProfile(HocClkProfile profile, bool pretty)
+static inline const char* skyclkFormatProfile(SkyClkProfile profile, bool pretty)
 {
     switch(profile)
     {
-        case HocClkProfile_Docked:
+        case SkyClkProfile_Docked:
             return pretty ? "Docked" : "docked";
-        case HocClkProfile_Handheld:
+        case SkyClkProfile_Handheld:
             return pretty ? "Handheld" : "handheld";
-        case HocClkProfile_HandheldCharging:
+        case SkyClkProfile_HandheldCharging:
             return pretty ? "Charging" : "handheld_charging";
-        case HocClkProfile_HandheldChargingUSB:
+        case SkyClkProfile_HandheldChargingUSB:
             return pretty ? "USB Charger" : "handheld_charging_usb";
-        case HocClkProfile_HandheldChargingOfficial:
+        case SkyClkProfile_HandheldChargingOfficial:
             return pretty ? "PD Charger" : "handheld_charging_official";
         default:
             return "unknown";
@@ -286,45 +286,45 @@ static inline const char* hocclkFormatProfile(HocClkProfile profile, bool pretty
 }
 
 
-static inline const char* hocClkFormatVoltage(HocClkVoltage voltage, bool pretty)
+static inline const char* skyClkFormatVoltage(SkyClkVoltage voltage, bool pretty)
 {
     switch(voltage)
     {
-        case HocClkVoltage_CPU:
+        case SkyClkVoltage_CPU:
             return pretty ? "CPU" : "cpu";
-        case HocClkVoltage_GPU:
+        case SkyClkVoltage_GPU:
             return pretty ? "GPU" : "gpu";
-        case HocClkVoltage_EMCVDD2:
+        case SkyClkVoltage_EMCVDD2:
             return pretty ? "VDD2" : "vdd2";
-        case HocClkVoltage_EMCVDDQ:
+        case SkyClkVoltage_EMCVDDQ:
             return pretty ? "VDDQ" : "vddq";
-        case HocClkVoltage_SOC:
+        case SkyClkVoltage_SOC:
             return pretty ? "SOC" : "soc";
-        case HocClkVoltage_Display:
+        case SkyClkVoltage_Display:
             return pretty ? "Display" : "display";
         default:
             return "unknown";
     }
 }
 
-static inline const char* hocClkFormatConsoleType(HocClkConsoleType consoleType, bool pretty)
+static inline const char* skyClkFormatConsoleType(SkyClkConsoleType consoleType, bool pretty)
 {
     switch(consoleType)
     {
-        case HocClkConsoleType_Icosa:
+        case SkyClkConsoleType_Icosa:
             return pretty ? "Icosa (V1)" : "icosa";
-        case HocClkConsoleType_Iowa:
+        case SkyClkConsoleType_Iowa:
             return pretty ? "Iowa (V2)" : "iowa";
-        case HocClkConsoleType_Hoag:
+        case SkyClkConsoleType_Hoag:
             return pretty ? "Hoag (Lite)" : "hoag";
-        case HocClkConsoleType_Aula:
+        case SkyClkConsoleType_Aula:
             return pretty ? "Aula (OLED)" : "aula";
         default:
             return "unknown";
     }
 }
 
-// static inline const char* hocClkFormatPanel(HocClkDisplayPanel panel, bool pretty)
+// static inline const char* skyClkFormatPanel(SkyClkDisplayPanel panel, bool pretty)
 // {
 //     switch(panel)
 //     {

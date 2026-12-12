@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Souldbminer, Lightos_ and Horizon OC Contributors
+ * Copyright (c) Souldbminer, Lightos_ and Sky OC Contributors
  *
  * This program is free software; you can redistribute it and/or modify it
  * under the terms and conditions of the GNU General Public License,
@@ -18,7 +18,7 @@
 #include <atomic>
 #include <cstring>
 
-#include <hocclk/kaihen_proto.h>
+#include <skyclk/kaihen_proto.h>
 #include <kaihen/plugin.h>
 
 #include "../file/errors.hpp"
@@ -46,14 +46,14 @@ namespace ipc::kaihen {
             u32 cmd;       /* write slots: the command to run at commit */
             u32 total;     /* bytes in data[] */
             u32 filled;    /* write slots: bytes written so far */
-            u8 data[HOCCLK_KAIHEN_STAGE_MAX];
+            u8 data[SKYCLK_KAIHEN_STAGE_MAX];
         };
 
         PluginService g_service = {};
         bool g_started = false;
         std::atomic_bool g_ready{ false };
 
-        Slot g_slots[HOCCLK_KAIHEN_SLOT_COUNT];
+        Slot g_slots[SKYCLK_KAIHEN_SLOT_COUNT];
         u64 g_seq = 0;
 
         /* Takes a free slot, or evicts the oldest transfer when all are busy. */
@@ -87,7 +87,7 @@ namespace ipc::kaihen {
         /* Finds the slot of a live transfer, or nullptr for a stale or unknown id. */
         Slot *FindSlot(u32 id, SlotKind kind) {
             const u32 index = id & 0xFFu;
-            if (index == 0 || index > HOCCLK_KAIHEN_SLOT_COUNT) {
+            if (index == 0 || index > SKYCLK_KAIHEN_SLOT_COUNT) {
                 return nullptr;
             }
             Slot *slot = &g_slots[index - 1];
@@ -104,19 +104,19 @@ namespace ipc::kaihen {
         }
 
         Result ReadBegin(const void *input, size_t input_size, void *output, size_t *output_size) {
-            HocClkKaihenReadBegin_Args args = {};
+            SkyClkKaihenReadBegin_Args args = {};
             if (!ReadRequest(input, input_size, &args) || args.inSize > sizeof(args.in)) {
-                return HOCCLK_ERROR(Generic);
+                return SKYCLK_ERROR(Generic);
             }
 
             /* Only commands that reply with more than one message are staged. */
             switch (args.cmd) {
-                case HocClkIpcCmd_GetCurrentContext:
-                case HocClkIpcCmd_GetProfiles:
-                case HocClkIpcCmd_GetFreqList:
+                case SkyClkIpcCmd_GetCurrentContext:
+                case SkyClkIpcCmd_GetProfiles:
+                case SkyClkIpcCmd_GetFreqList:
                     break;
                 default:
-                    return HOCCLK_ERROR(Generic);
+                    return SKYCLK_ERROR(Generic);
             }
 
             Slot *slot = AllocSlot(SlotKind_Read);
@@ -132,28 +132,28 @@ namespace ipc::kaihen {
                 slot->kind = SlotKind_Free;
             }
 
-            const HocClkKaihenReadBegin_Reply reply = { slot->id, (u32)total };
+            const SkyClkKaihenReadBegin_Reply reply = { slot->id, (u32)total };
             memcpy(output, &reply, sizeof(reply));
             *output_size = sizeof(reply);
             return 0;
         }
 
         Result ReadChunk(const void *input, size_t input_size, void *output, size_t *output_size) {
-            HocClkKaihenReadChunk_Args args = {};
-            if (!ReadRequest(input, input_size, &args) || args.len > HOCCLK_KAIHEN_MSG_MAX) {
-                return HOCCLK_ERROR(Generic);
+            SkyClkKaihenReadChunk_Args args = {};
+            if (!ReadRequest(input, input_size, &args) || args.len > SKYCLK_KAIHEN_MSG_MAX) {
+                return SKYCLK_ERROR(Generic);
             }
 
             Slot *slot = FindSlot(args.slot, SlotKind_Read);
             if (!slot || args.offset > slot->total || args.len > slot->total - args.offset) {
-                return HOCCLK_ERROR(Generic);
+                return SKYCLK_ERROR(Generic);
             }
 
             /* Always a full message, so the client's fixed-size reply matches.
              * It copies only args.len bytes. */
-            memset(output, 0, HOCCLK_KAIHEN_MSG_MAX);
+            memset(output, 0, SKYCLK_KAIHEN_MSG_MAX);
             memcpy(output, slot->data + args.offset, args.len);
-            *output_size = HOCCLK_KAIHEN_MSG_MAX;
+            *output_size = SKYCLK_KAIHEN_MSG_MAX;
             if (args.offset + args.len == slot->total) {
                 slot->kind = SlotKind_Free;
             }
@@ -161,13 +161,13 @@ namespace ipc::kaihen {
         }
 
         Result WriteBegin(const void *input, size_t input_size, void *output, size_t *output_size) {
-            HocClkKaihenWriteBegin_Args args = {};
+            SkyClkKaihenWriteBegin_Args args = {};
             if (!ReadRequest(input, input_size, &args)) {
-                return HOCCLK_ERROR(Generic);
+                return SKYCLK_ERROR(Generic);
             }
             /* Only SetProfiles takes a staged input, and its size is fixed. */
-            if (args.cmd != HocClkIpcCmd_SetProfiles || args.total != sizeof(HocClkIpc_SetProfiles_Args)) {
-                return HOCCLK_ERROR(Generic);
+            if (args.cmd != SkyClkIpcCmd_SetProfiles || args.total != sizeof(SkyClkIpc_SetProfiles_Args)) {
+                return SKYCLK_ERROR(Generic);
             }
 
             Slot *slot = AllocSlot(SlotKind_Write);
@@ -182,15 +182,15 @@ namespace ipc::kaihen {
 
         Result WriteChunk(const void *input, size_t input_size, void *output, size_t *output_size) {
             (void)output;
-            HocClkKaihenWriteChunk_Args args = {};
+            SkyClkKaihenWriteChunk_Args args = {};
             if (!ReadRequest(input, input_size, &args) || args.len > sizeof(args.data)) {
-                return HOCCLK_ERROR(Generic);
+                return SKYCLK_ERROR(Generic);
             }
 
             Slot *slot = FindSlot(args.slot, SlotKind_Write);
             /* Chunks arrive in order: offset must be the bytes written so far. */
             if (!slot || args.offset != slot->filled || args.len > slot->total - slot->filled) {
-                return HOCCLK_ERROR(Generic);
+                return SKYCLK_ERROR(Generic);
             }
 
             memcpy(slot->data + args.offset, args.data, args.len);
@@ -203,12 +203,12 @@ namespace ipc::kaihen {
             (void)output;
             u32 id = 0;
             if (!ReadRequest(input, input_size, &id)) {
-                return HOCCLK_ERROR(Generic);
+                return SKYCLK_ERROR(Generic);
             }
 
             Slot *slot = FindSlot(id, SlotKind_Write);
             if (!slot || slot->filled != slot->total) {
-                return HOCCLK_ERROR(Generic);
+                return SKYCLK_ERROR(Generic);
             }
 
             /* The slot is released whatever the command returns, so a failed commit
@@ -228,39 +228,39 @@ namespace ipc::kaihen {
             *output_size = 0;
 
             if (!g_ready.load()) {
-                return HOCCLK_ERROR(NotReady);
+                return SKYCLK_ERROR(NotReady);
             }
 
             switch (command_id) {
                 /* Legacy commands whose request and reply both fit in one message. */
-                case HocClkIpcCmd_GetApiVersion:
-                case HocClkIpcCmd_GetVersionString:
-                case HocClkIpcCmd_Exit:
-                case HocClkIpcCmd_GetProfileCount:
-                case HocClkIpcCmd_SetEnabled:
-                case HocClkIpcCmd_SetOverride: {
+                case SkyClkIpcCmd_GetApiVersion:
+                case SkyClkIpcCmd_GetVersionString:
+                case SkyClkIpcCmd_Exit:
+                case SkyClkIpcCmd_GetProfileCount:
+                case SkyClkIpcCmd_SetEnabled:
+                case SkyClkIpcCmd_SetOverride: {
                     size_t outSize = 0;
-                    Result rc = compat::Execute(command_id, input, input_size, output, HOCCLK_KAIHEN_MSG_MAX, &outSize);
+                    Result rc = compat::Execute(command_id, input, input_size, output, SKYCLK_KAIHEN_MSG_MAX, &outSize);
                     if (R_SUCCEEDED(rc)) {
-                        if (command_id == HocClkIpcCmd_GetVersionString) {
+                        if (command_id == SkyClkIpcCmd_GetVersionString) {
                             /* The client reads a fixed 64-byte reply for the string. */
-                            memset((u8 *)output + outSize, 0, HOCCLK_KAIHEN_MSG_MAX - outSize);
-                            outSize = HOCCLK_KAIHEN_MSG_MAX;
+                            memset((u8 *)output + outSize, 0, SKYCLK_KAIHEN_MSG_MAX - outSize);
+                            outSize = SKYCLK_KAIHEN_MSG_MAX;
                         }
                         *output_size = outSize;
                     }
                     return rc;
                 }
 
-                case HocClkKaihenOp_ReadBegin:
+                case SkyClkKaihenOp_ReadBegin:
                     return ReadBegin(input, input_size, output, output_size);
-                case HocClkKaihenOp_ReadChunk:
+                case SkyClkKaihenOp_ReadChunk:
                     return ReadChunk(input, input_size, output, output_size);
-                case HocClkKaihenOp_WriteBegin:
+                case SkyClkKaihenOp_WriteBegin:
                     return WriteBegin(input, input_size, output, output_size);
-                case HocClkKaihenOp_WriteChunk:
+                case SkyClkKaihenOp_WriteChunk:
                     return WriteChunk(input, input_size, output, output_size);
-                case HocClkKaihenOp_WriteCommit:
+                case SkyClkKaihenOp_WriteCommit:
                     return WriteCommit(input, input_size, output, output_size);
 
                 default:

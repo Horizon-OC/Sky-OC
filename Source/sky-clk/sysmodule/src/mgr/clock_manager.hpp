@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Souldbminer, Lightos_ and Horizon OC Contributors
+ * Copyright (c) Souldbminer, Lightos_ and Sky OC Contributors
  *
  * This program is free software; you can redistribute it and/or modify it
  * under the terms and conditions of the GNU General Public License,
@@ -26,7 +26,7 @@
 
 #pragma once
 
-#include <hocclk.h>
+#include <skyclk.h>
 #include <switch.h>
 
 #include "../util/lockable_mutex.h"
@@ -35,7 +35,7 @@ namespace mgr {
 
     struct FreqTable {
         std::uint32_t count;
-        std::uint32_t list[HOCCLK_FREQ_LIST_MAX];
+        std::uint32_t list[SKYCLK_FREQ_LIST_MAX];
     };
 
     extern bool hasChanged;
@@ -43,8 +43,8 @@ namespace mgr {
     // instance variables
     extern bool gRunning;
     extern LockableMutex gContextMutex;
-    extern HocClkContext gContext;
-    extern FreqTable gFreqTable[HocClkModule_EnumMax];
+    extern SkyClkContext gContext;
+    extern FreqTable gFreqTable[SkyClkModule_EnumMax];
     extern std::uint64_t gLastTempLogNs;
     extern std::uint64_t gLastFreqLogNs;
     extern std::uint64_t gLastPowerLogNs;
@@ -53,17 +53,17 @@ namespace mgr {
     void Initialize();
     void Exit();
 
-    HocClkContext GetCurrentContext();
+    SkyClkContext GetCurrentContext();
 
     void SetRunning(bool running);
     bool Running();
 
-    std::uint32_t GetMaxAllowedHz(HocClkModule module, HocClkProfile profile);
-    bool IsAssignableHz(HocClkModule module, std::uint32_t hz);
+    std::uint32_t GetMaxAllowedHz(SkyClkModule module, SkyClkProfile profile);
+    bool IsAssignableHz(SkyClkModule module, std::uint32_t hz);
 
-    void GetFreqList(HocClkModule module, std::uint32_t *list, std::uint32_t maxCount, std::uint32_t *outCount);
+    void GetFreqList(SkyClkModule module, std::uint32_t *list, std::uint32_t maxCount, std::uint32_t *outCount);
 
-    u32 GetNearestOverrideHz(HocClkModule module);
+    u32 GetNearestOverrideHz(SkyClkModule module);
 
     void Tick();
     void WaitForNextTick();

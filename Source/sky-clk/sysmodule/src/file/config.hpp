@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Souldbminer, Lightos_ and Horizon OC Contributors
+ * Copyright (c) Souldbminer, Lightos_ and Sky OC Contributors
  *
  * This program is free software; you can redistribute it and/or modify it
  * under the terms and conditions of the GNU General Public License,
@@ -28,7 +28,7 @@
 
 #include <set>
 #include <vector>
-#include <hocclk.h>
+#include <skyclk.h>
 #include <switch.h>
 
 #define CONFIG_VAL_SECTION "values"
@@ -45,22 +45,22 @@ namespace file::config {
     void SetProfileDirty(bool dirty);
 
     std::uint8_t GetProfileCount(std::uint64_t tid);
-    void GetProfiles(std::uint64_t tid, HocClkTitleProfileList *out_profiles);
-    bool SetProfiles(std::uint64_t tid, HocClkTitleProfileList *profiles, bool immediate);
-    std::uint32_t GetAutoClockHz(std::uint64_t tid, HocClkModule module, HocClkProfile profile, bool returnRaw);
+    void GetProfiles(std::uint64_t tid, SkyClkTitleProfileList *out_profiles);
+    bool SetProfiles(std::uint64_t tid, SkyClkTitleProfileList *profiles, bool immediate);
+    std::uint32_t GetAutoClockHz(std::uint64_t tid, SkyClkModule module, SkyClkProfile profile, bool returnRaw);
 
     void SetEnabled(bool enabled);
     bool Enabled();
     bool MigrationHappened();
-    void SetOverrideHz(HocClkModule module, std::uint32_t hz);
-    std::uint32_t GetOverrideHz(HocClkModule module);
+    void SetOverrideHz(SkyClkModule module, std::uint32_t hz);
+    std::uint32_t GetOverrideHz(SkyClkModule module);
 
-    std::uint64_t GetConfigValue(HocClkConfigValue val);
-    const char *GetConfigValueName(HocClkConfigValue val, bool pretty);
-    bool ResetConfigValue(HocClkConfigValue kval);
-    bool SetConfigValue(HocClkConfigValue kval, std::uint64_t value, bool immediate = true);
+    std::uint64_t GetConfigValue(SkyClkConfigValue val);
+    const char *GetConfigValueName(SkyClkConfigValue val, bool pretty);
+    bool ResetConfigValue(SkyClkConfigValue kval);
+    bool SetConfigValue(SkyClkConfigValue kval, std::uint64_t value, bool immediate = true);
     void DeleteKey(const char *section, const char *key);
 
-    extern uint64_t configValues[HocClkConfigValue_EnumMax];
+    extern uint64_t configValues[SkyClkConfigValue_EnumMax];
 
 }  // namespace file::config

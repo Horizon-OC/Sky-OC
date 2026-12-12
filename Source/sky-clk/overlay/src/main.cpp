@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Souldbminer, Lightos_ and Horizon OC Contributors
+ * Copyright (c) Souldbminer, Lightos_ and Sky OC Contributors
  *
  * This program is free software; you can redistribute it and/or modify it
  * under the terms and conditions of the GNU General Public License,
@@ -62,7 +62,7 @@ class AppOverlay : public tsl::Overlay {
     // }
 
     virtual void exitServices() override {
-        hocclkIpcExit();
+        skyclkIpcExit();
     }
 
     virtual std::unique_ptr<tsl::Gui> loadInitialGui() override {
@@ -71,7 +71,7 @@ class AppOverlay : public tsl::Overlay {
 
         tsl::hlp::ScopeGuard smGuard([] { smExit(); });
 
-        if (!hocclkIpcRunning()) {
+        if (!skyclkIpcRunning()) {
             return initially<FatalGui>("hoc-clk is not running.\n\n"
                                        "\n"
                                        "Please make sure it is correctly\n\n"
@@ -79,7 +79,7 @@ class AppOverlay : public tsl::Overlay {
                                        "");
         }
 
-        if (R_FAILED(hocclkIpcInitialize()) || R_FAILED(hocclkIpcGetAPIVersion(&apiVersion))) {
+        if (R_FAILED(skyclkIpcInitialize()) || R_FAILED(skyclkIpcGetAPIVersion(&apiVersion))) {
             return initially<FatalGui>("Could not connect to hoc-clk.\n\n"
                                        "\n"
                                        "Please make sure it is correctly\n\n"
@@ -87,7 +87,7 @@ class AppOverlay : public tsl::Overlay {
                                        "");
         }
 
-        if (HOCCLK_IPC_API_VERSION != apiVersion) {
+        if (SKYCLK_IPC_API_VERSION != apiVersion) {
             return initially<FatalGui>("Overlay not compatible with\n\n"
                                        "the running hoc-clk version.\n\n"
                                        "\n"
@@ -97,9 +97,9 @@ class AppOverlay : public tsl::Overlay {
         }
 
         // #ifndef OVERLAY_DEBUG
-        // HocClkContext context = {};
-        // if (R_SUCCEEDED(hocclkIpcGetCurrentContext(&context)) && context.rebootRequired) {
-        //     return initially<FatalGui>("Horizon OC has been updated.\n\n"
+        // SkyClkContext context = {};
+        // if (R_SUCCEEDED(skyclkIpcGetCurrentContext(&context)) && context.rebootRequired) {
+        //     return initially<FatalGui>("Sky OC has been updated.\n\n"
         //                                "\n"
         //                                "Please reboot your console\n\n"
         //                                "to finish applying the update.",

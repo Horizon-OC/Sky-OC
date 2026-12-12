@@ -1,6 +1,6 @@
 /*
  *
- * Copyright (c) Souldbminer, Lightos_ and Horizon OC Contributors
+ * Copyright (c) Souldbminer, Lightos_ and Sky OC Contributors
  *
  * This program is free software; you can redistribute it and/or modify it
  * under the terms and conditions of the GNU General Public License,
@@ -34,17 +34,17 @@
 class GlobalOverrideGui : public BaseMenuGui {
     protected:
     std::string getJumpToItemName() override;
-    std::map<HocClkModule, std::tuple<std::string, std::uint32_t, int>> customFormatModules;
-    tsl::elm::ListItem *listItems[HocClkModule_EnumMax];
-    std::uint32_t listHz[HocClkModule_EnumMax];
-    void openFreqChoiceGui(HocClkModule module);
+    std::map<SkyClkModule, std::tuple<std::string, std::uint32_t, int>> customFormatModules;
+    tsl::elm::ListItem *listItems[SkyClkModule_EnumMax];
+    std::uint32_t listHz[SkyClkModule_EnumMax];
+    void openFreqChoiceGui(SkyClkModule module);
     void addGovernorSection();
-    void addModuleListItem(HocClkModule module);
-    void addModuleToggleItem(HocClkModule module);
+    void addModuleListItem(SkyClkModule module);
+    void addModuleToggleItem(SkyClkModule module);
     void openValueChoiceGui(tsl::elm::ListItem *listItem, std::uint32_t currentValue, const ValueRange &range, const std::string &categoryName,
                             ValueChoiceListener listener, const ValueThresholds &thresholds, bool enableThresholds,
                             const std::map<std::uint32_t, std::string> &labels, const std::vector<NamedValue> &namedValues, bool showDefaultValue);
-    void addModuleListItemValue(HocClkModule module, const std::string &categoryName, std::uint32_t min, std::uint32_t max, std::uint32_t step,
+    void addModuleListItemValue(SkyClkModule module, const std::string &categoryName, std::uint32_t min, std::uint32_t max, std::uint32_t step,
                                 const std::string &suffix, std::uint32_t divisor, int decimalPlaces, ValueThresholds thresholds = {},
                                 const std::vector<NamedValue> &namedValues = {}, bool showDefaultValue = true);
 
@@ -54,5 +54,5 @@ class GlobalOverrideGui : public BaseMenuGui {
     }
     void listUI() override;
     void refresh() override;
-    void setModuleCustomFormat(HocClkModule module, const std::string &suffix, std::uint32_t divisor, int decimalPlaces);
+    void setModuleCustomFormat(SkyClkModule module, const std::string &suffix, std::uint32_t divisor, int decimalPlaces);
 };

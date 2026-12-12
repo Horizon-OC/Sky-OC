@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Souldbminer, Lightos_ and Horizon OC Contributors
+ * Copyright (c) Souldbminer, Lightos_ and Sky OC Contributors
  *
  * This program is free software; you can redistribute it and/or modify it
  * under the terms and conditions of the GNU General Public License,
@@ -46,43 +46,43 @@ namespace mgr {
 
     bool gRunning = false;
     LockableMutex gContextMutex;
-    HocClkContext gContext = {};
-    FreqTable gFreqTable[HocClkModule_EnumMax];
+    SkyClkContext gContext = {};
+    FreqTable gFreqTable[SkyClkModule_EnumMax];
     std::uint64_t gLastTempLogNs = 0;
     std::uint64_t gLastFreqLogNs = 0;
     std::uint64_t gLastPowerLogNs = 0;
     std::uint64_t gLastCsvWriteNs = 0;
 
-    bool IsAssignableHz(HocClkModule module, std::uint32_t hz) {
+    bool IsAssignableHz(SkyClkModule module, std::uint32_t hz) {
         switch (module) {
-            // case HocClkModule_CPU:
+            // case SkyClkModule_CPU:
             //     return hz >= 500000000;
-            // case HocClkModule_MEM:
+            // case SkyClkModule_MEM:
             //     return hz >= 665600000;
             default:
                 return true;
         }
     }
 
-    std::uint32_t GetMaxAllowedHz(HocClkModule module, HocClkProfile profile) {
-        // if (file::config::GetConfigValue(HocClkConfigValue_UncappedClocks)) {
+    std::uint32_t GetMaxAllowedHz(SkyClkModule module, SkyClkProfile profile) {
+        // if (file::config::GetConfigValue(SkyClkConfigValue_UncappedClocks)) {
             return ~0;  // Integer limit, uncapped clocks ON
         // } else {
-        //     if (module == HocClkModule_GPU) {
+        //     if (module == SkyClkModule_GPU) {
         //         /* Stock GPU caps (undervolt step 0, no KIP). */
-        //         if (profile < HocClkProfile_HandheldCharging) {
+        //         if (profile < SkyClkProfile_HandheldCharging) {
         //             return 614400000;
-        //         } else if (profile <= HocClkProfile_HandheldChargingUSB) {
+        //         } else if (profile <= SkyClkProfile_HandheldChargingUSB) {
         //             return 844800000;
         //         }
-        //     } else if (module == HocClkModule_CPU) {
+        //     } else if (module == SkyClkModule_CPU) {
         //         return ~0;
         //     }
         // }
         // return 0;
     }
 
-    std::uint32_t GetNearestHz(HocClkModule module, std::uint32_t inHz, std::uint32_t maxHz) {
+    std::uint32_t GetNearestHz(SkyClkModule module, std::uint32_t inHz, std::uint32_t maxHz) {
         if (gFreqTable[module].count == 0) {
             return inHz;
         }
@@ -110,7 +110,7 @@ namespace mgr {
         board::ResetToStockGpu();
     }
 
-    bool ConfigIntervalTimeout(HocClkConfigValue intervalMsConfigValue, std::uint64_t ns, std::uint64_t *lastLogNs) {
+    bool ConfigIntervalTimeout(SkyClkConfigValue intervalMsConfigValue, std::uint64_t ns, std::uint64_t *lastLogNs) {
         std::uint64_t logInterval = file::config::GetConfigValue(intervalMsConfigValue) * 1000000ULL;
         bool shouldLog = logInterval && ((ns - *lastLogNs) > logInterval);
 
@@ -121,14 +121,14 @@ namespace mgr {
         return shouldLog;
     }
 
-    void RefreshFreqTableRow(HocClkModule module) {
+    void RefreshFreqTableRow(SkyClkModule module) {
         std::scoped_lock lock{ gContextMutex };
 
-        std::uint32_t freqs[HOCCLK_FREQ_LIST_MAX];
+        std::uint32_t freqs[SKYCLK_FREQ_LIST_MAX];
         std::uint32_t count;
 
         file::utils::LogLine("[mgr] %s freq list refresh", board::GetModuleName(module, true));
-        board::GetFreqList(module, &freqs[0], HOCCLK_FREQ_LIST_MAX, &count);
+        board::GetFreqList(module, &freqs[0], SKYCLK_FREQ_LIST_MAX, &count);
 
         std::uint32_t *hz = &gFreqTable[module].list[0];
         gFreqTable[module].count = 0;
@@ -153,19 +153,19 @@ namespace mgr {
         return std::min(voltage, maxGpuVoltage);
     }
 
-    u32 GetCurrentNearestFrequency(HocClkModule module) {
+    u32 GetCurrentNearestFrequency(SkyClkModule module) {
         /* Target freq may not match actual frequency so don't even bother with that. */
         u32 hz = board::GetHz(module);
         u32 maxHz = GetMaxAllowedHz(module, gContext.profile);
         return GetNearestHz(module, hz, maxHz);
     }
 
-    u32 GetNearestOverrideHz(HocClkModule module) {
+    u32 GetNearestOverrideHz(SkyClkModule module) {
         u32 targetHz = gContext.overrideFreqs[module];
         if (!targetHz) {
             targetHz = file::config::GetAutoClockHz(gContext.applicationId, module, gContext.profile, false);
             if (!targetHz) {
-                targetHz = file::config::GetAutoClockHz(HOCCLK_GLOBAL_PROFILE_TID, module, gContext.profile, false);
+                targetHz = file::config::GetAutoClockHz(SKYCLK_GLOBAL_PROFILE_TID, module, gContext.profile, false);
             }
         }
 
@@ -176,16 +176,16 @@ namespace mgr {
         return targetHz;
     }
 
-    void HandleFreqReset(HocClkModule module, bool isBoost, bool didHijackPcv) {
+    void HandleFreqReset(SkyClkModule module, bool isBoost, bool didHijackPcv) {
         switch (module) {
-            case HocClkModule_CPU:
-                if (!(isBoost || (file::config::GetConfigValue(HocClkConfigValue_OverwriteBoostMode) && isBoost)))
+            case SkyClkModule_CPU:
+                if (!(isBoost || (file::config::GetConfigValue(SkyClkConfigValue_OverwriteBoostMode) && isBoost)))
                     board::ResetToStockCpu();
                 break;
-            case HocClkModule_GPU:
+            case SkyClkModule_GPU:
                 board::ResetToStockGpu();
                 break;
-            case HocClkModule_MEM:
+            case SkyClkModule_MEM:
                 board::ResetToStockMem();
                 if (!didHijackPcv) {
                     didHijackPcv = true;
@@ -198,17 +198,17 @@ namespace mgr {
 
     /* Memory frequency gets reset when starting a game during boost mode, this reapplies it. */
     void GameStartMemWar() {
-        u32 targetRamHz = GetNearestOverrideHz(HocClkModule_MEM);
+        u32 targetRamHz = GetNearestOverrideHz(SkyClkModule_MEM);
         if (!targetRamHz) {
             return;
         }
 
-        u32 nearestFreq = GetCurrentNearestFrequency(HocClkModule_MEM);
+        u32 nearestFreq = GetCurrentNearestFrequency(SkyClkModule_MEM);
 
         if (targetRamHz > nearestFreq) {
-            board::SetHz(HocClkModule_MEM, targetRamHz);
+            board::SetHz(SkyClkModule_MEM, targetRamHz);
         } else if (targetRamHz < nearestFreq) {
-            board::SetHz(HocClkModule_MEM, targetRamHz);
+            board::SetHz(SkyClkModule_MEM, targetRamHz);
         }
     }
 
@@ -219,81 +219,81 @@ namespace mgr {
         static bool prepareBoostExit = false;
 
         bool didHijackPcv = false;
-        bool skipCpuDueToBoost = isBoost && !file::config::GetConfigValue(HocClkConfigValue_OverwriteBoostMode);
+        bool skipCpuDueToBoost = isBoost && !file::config::GetConfigValue(SkyClkConfigValue_OverwriteBoostMode);
         if (skipCpuDueToBoost) {
-            board::SetHz(HocClkModule_CPU, board::GetHz(HocClkModule_CPU));
+            board::SetHz(SkyClkModule_CPU, board::GetHz(SkyClkModule_CPU));
             prepareBoostExit = true;
             GameStartMemWar();
             return;  // Return if we aren't overwriting boost mode
         }
 
         if (prepareBoostExit) {
-            board::SetHz(HocClkModule_CPU, board::GetHz(HocClkModule_CPU));
+            board::SetHz(SkyClkModule_CPU, board::GetHz(SkyClkModule_CPU));
             prepareBoostExit = false;
         }
 
         bool returnRaw = false;  // Return a value scaled to MHz instead of raw value
-        for (unsigned int module = 0; module < HocClkModule_EnumMax; module++) {
-            u32 oldHz = board::GetHz((HocClkModule)module);  // Get Old hz (used primarily for DVFS Logic)
+        for (unsigned int module = 0; module < SkyClkModule_EnumMax; module++) {
+            u32 oldHz = board::GetHz((SkyClkModule)module);  // Get Old hz (used primarily for DVFS Logic)
 
-            if (module > HocClkModule_MEM)
+            if (module > SkyClkModule_MEM)
                 returnRaw = true;
             else
                 returnRaw = false;
             targetHz = gContext.overrideFreqs[module];
             if (!targetHz) {
-                targetHz = file::config::GetAutoClockHz(gContext.applicationId, (HocClkModule)module, gContext.profile, returnRaw);
+                targetHz = file::config::GetAutoClockHz(gContext.applicationId, (SkyClkModule)module, gContext.profile, returnRaw);
                 if (!targetHz)
-                    targetHz = file::config::GetAutoClockHz(HOCCLK_GLOBAL_PROFILE_TID, (HocClkModule)module, gContext.profile, returnRaw);
+                    targetHz = file::config::GetAutoClockHz(SKYCLK_GLOBAL_PROFILE_TID, (SkyClkModule)module, gContext.profile, returnRaw);
             }
 
-            if (module == HocClkModule_Governor) {
+            if (module == SkyClkModule_Governor) {
                 mgr::HandleGovernor(targetHz);
             }
 
             bool noCPU = mgr::isCpuGovernorEnabled;
             bool noGPU = mgr::isGpuGovernorEnabled;
             bool noDisp = mgr::isVRREnabled;
-            if (noDisp && module == HocClkModule_Display)
+            if (noDisp && module == SkyClkModule_Display)
                 continue;
 
 
             // The modules above MEM require special handling
-            if (module > HocClkModule_MEM) {
+            if (module > SkyClkModule_MEM) {
                 continue;
             }
 
-            if ((skipCpuDueToBoost || noCPU) && module == HocClkModule_CPU)
+            if ((skipCpuDueToBoost || noCPU) && module == SkyClkModule_CPU)
                 continue;
-            if (noGPU && module == HocClkModule_GPU)
+            if (noGPU && module == SkyClkModule_GPU)
                 continue;
 
             if (targetHz) {
-                maxHz = GetMaxAllowedHz((HocClkModule)module, gContext.profile);
-                nearestHz = GetNearestHz((HocClkModule)module, targetHz, maxHz);
+                maxHz = GetMaxAllowedHz((SkyClkModule)module, gContext.profile);
+                nearestHz = GetNearestHz((SkyClkModule)module, targetHz, maxHz);
 
                 if (nearestHz != gContext.freqs[module]) {
-                    file::utils::LogLine("[mgr] %s clock set : %u.%u MHz (target = %u.%u MHz)", board::GetModuleName((HocClkModule)module, true),
+                    file::utils::LogLine("[mgr] %s clock set : %u.%u MHz (target = %u.%u MHz)", board::GetModuleName((SkyClkModule)module, true),
                                        nearestHz / 1000000, nearestHz / 100000 - nearestHz / 1000000 * 10, targetHz / 1000000,
                                        targetHz / 100000 - targetHz / 1000000 * 10);
 
                     // The logic MUST be done in this order otherwise you WILL get crashes
-                    if (module == HocClkModule_MEM && targetHz > oldHz) {
+                    if (module == SkyClkModule_MEM && targetHz > oldHz) {
                     }
 
-                    board::SetHz((HocClkModule)module, nearestHz);
+                    board::SetHz((SkyClkModule)module, nearestHz);
                     gContext.freqs[module] = nearestHz;
 
-                    if (module < HocClkModuleStable_EnumMax) {
+                    if (module < SkyClkModuleStable_EnumMax) {
                         gContext.stable.freqs[module] = nearestHz;
                     }
 
-                    if (module == HocClkModule_MEM && targetHz < oldHz) {
+                    if (module == SkyClkModule_MEM && targetHz < oldHz) {
                     }
 
                 }
             } else {
-                HandleFreqReset((HocClkModule)module, isBoost, didHijackPcv);
+                HandleFreqReset((SkyClkModule)module, isBoost, didHijackPcv);
             }
         }
     }
@@ -312,7 +312,7 @@ namespace mgr {
             hasChanged = true;
         }
 
-        HocClkProfile profile = board::GetProfile();
+        SkyClkProfile profile = board::GetProfile();
         if (profile != gContext.profile) {
             file::utils::LogLine("[mgr] Profile change: %s", board::GetProfileName(profile, true));
             gContext.profile = profile;
@@ -326,28 +326,28 @@ namespace mgr {
         }
 
         std::uint32_t hz = 0;
-        for (unsigned int module = 0; module < HocClkModule_EnumMax; module++) {
-            hz = board::GetHz((HocClkModule)module);
+        for (unsigned int module = 0; module < SkyClkModule_EnumMax; module++) {
+            hz = board::GetHz((SkyClkModule)module);
             if (hz != 0 && hz != gContext.freqs[module]) {
-                file::utils::LogLine("[mgr] %s clock change: %u.%u MHz", board::GetModuleName((HocClkModule)module, true), hz / 1000000,
+                file::utils::LogLine("[mgr] %s clock change: %u.%u MHz", board::GetModuleName((SkyClkModule)module, true), hz / 1000000,
                                    hz / 100000 - hz / 1000000 * 10);
                 gContext.freqs[module] = hz;
 
-                if (module < HocClkModuleStable_EnumMax) {
+                if (module < SkyClkModuleStable_EnumMax) {
                     gContext.stable.freqs[module] = hz;
                 }
                 hasChanged = true;
             }
 
-            hz = file::config::GetOverrideHz((HocClkModule)module);
+            hz = file::config::GetOverrideHz((SkyClkModule)module);
             if (hz != gContext.overrideFreqs[module]) {
                 if (hz) {
-                    file::utils::LogLine("[mgr] %s override change: %u.%u MHz", board::GetModuleName((HocClkModule)module, true), hz / 1000000,
+                    file::utils::LogLine("[mgr] %s override change: %u.%u MHz", board::GetModuleName((SkyClkModule)module, true), hz / 1000000,
                                        hz / 100000 - hz / 1000000 * 10);
                 }
                 gContext.overrideFreqs[module] = hz;
 
-                if (module < HocClkModuleStable_EnumMax) {
+                if (module < SkyClkModuleStable_EnumMax) {
                     gContext.stable.overrideFreqs[module] = hz;
                 }
                 hasChanged = true;
@@ -358,87 +358,87 @@ namespace mgr {
 
         // temperatures do not and should not force a refresh, hasChanged untouched
         std::uint32_t millis = 0;
-        bool shouldLogTemp = ConfigIntervalTimeout(HocClkConfigValue_TempLogIntervalMs, ns, &gLastTempLogNs);
-        for (unsigned int sensor = 0; sensor < HocClkThermalSensor_EnumMax; sensor++) {
-            millis = board::GetTemperatureMilli((HocClkThermalSensor)sensor);
+        bool shouldLogTemp = ConfigIntervalTimeout(SkyClkConfigValue_TempLogIntervalMs, ns, &gLastTempLogNs);
+        for (unsigned int sensor = 0; sensor < SkyClkThermalSensor_EnumMax; sensor++) {
+            millis = board::GetTemperatureMilli((SkyClkThermalSensor)sensor);
             if (shouldLogTemp) {
-                file::utils::LogLine("[mgr] %s temp: %u.%u °C", board::GetThermalSensorName((HocClkThermalSensor)sensor, true), millis / 1000,
+                file::utils::LogLine("[mgr] %s temp: %u.%u °C", board::GetThermalSensorName((SkyClkThermalSensor)sensor, true), millis / 1000,
                                    (millis - millis / 1000 * 1000) / 100);
             }
             gContext.temps[sensor] = millis;
 
-            if (sensor < HocClkThermalSensorStable_EnumMax) {
+            if (sensor < SkyClkThermalSensorStable_EnumMax) {
                 gContext.stable.temps[sensor] = millis;
             }
         }
 
         // power stats do not and should not force a refresh, hasChanged untouched
         std::int32_t mw = 0;
-        bool shouldLogPower = ConfigIntervalTimeout(HocClkConfigValue_PowerLogIntervalMs, ns, &gLastPowerLogNs);
-        for (unsigned int sensor = 0; sensor < HocClkPowerSensor_EnumMax; sensor++) {
-            mw = board::GetPowerMw((HocClkPowerSensor)sensor);
+        bool shouldLogPower = ConfigIntervalTimeout(SkyClkConfigValue_PowerLogIntervalMs, ns, &gLastPowerLogNs);
+        for (unsigned int sensor = 0; sensor < SkyClkPowerSensor_EnumMax; sensor++) {
+            mw = board::GetPowerMw((SkyClkPowerSensor)sensor);
             if (shouldLogPower) {
-                file::utils::LogLine("[mgr] Power %s: %d mW", board::GetPowerSensorName((HocClkPowerSensor)sensor, false), mw);
+                file::utils::LogLine("[mgr] Power %s: %d mW", board::GetPowerSensorName((SkyClkPowerSensor)sensor, false), mw);
             }
             gContext.power[sensor] = mw;
 
-            if (sensor < HocClkPowerSensorStable_EnumMax) {
+            if (sensor < SkyClkPowerSensorStable_EnumMax) {
                 gContext.stable.power[sensor] = mw;
             }
         }
 
         // real freqs do not and should not force a refresh, hasChanged untouched
         std::uint32_t realHz = 0;
-        bool shouldLogFreq = ConfigIntervalTimeout(HocClkConfigValue_FreqLogIntervalMs, ns, &gLastFreqLogNs);
-        for (unsigned int module = 0; module < HocClkModule_EnumMax; module++) {
-            const bool isDisplay = module == HocClkModule_Display;
+        bool shouldLogFreq = ConfigIntervalTimeout(SkyClkConfigValue_FreqLogIntervalMs, ns, &gLastFreqLogNs);
+        for (unsigned int module = 0; module < SkyClkModule_EnumMax; module++) {
+            const bool isDisplay = module == SkyClkModule_Display;
             if (isDisplay) {
                 realHz = DisplayRefreshRateHz;
             } else {
-                realHz = (module == HocClkModule_CPU || module == HocClkModule_GPU || module == HocClkModule_MEM) ? board::GetHz((HocClkModule)module) : 0;
+                realHz = (module == SkyClkModule_CPU || module == SkyClkModule_GPU || module == SkyClkModule_MEM) ? board::GetHz((SkyClkModule)module) : 0;
             }
             if (shouldLogFreq) {
                 if (isDisplay) {
-                    file::utils::LogLine("[mgr] %s real freq: %u Hz", board::GetModuleName((HocClkModule)module, true), realHz);
+                    file::utils::LogLine("[mgr] %s real freq: %u Hz", board::GetModuleName((SkyClkModule)module, true), realHz);
                 } else {
-                    file::utils::LogLine("[mgr] %s real freq: %u.%u MHz", board::GetModuleName((HocClkModule)module, true), realHz / 1000000,
+                    file::utils::LogLine("[mgr] %s real freq: %u.%u MHz", board::GetModuleName((SkyClkModule)module, true), realHz / 1000000,
                                        realHz / 100000 - realHz / 1000000 * 10);
                 }
             }
             gContext.realFreqs[module] = realHz;
 
-            if (module < HocClkModuleStable_EnumMax) {
+            if (module < SkyClkModuleStable_EnumMax) {
                 gContext.stable.realFreqs[module] = realHz;
             }
         }
 
         // ram load do not and should not force a refresh, hasChanged untouched
-        for (unsigned int loadSource = 0; loadSource < HocClkPartLoad_EnumMax; loadSource++) {
-            gContext.partLoad[loadSource] = board::GetPartLoad((HocClkPartLoad)loadSource);
+        for (unsigned int loadSource = 0; loadSource < SkyClkPartLoad_EnumMax; loadSource++) {
+            gContext.partLoad[loadSource] = board::GetPartLoad((SkyClkPartLoad)loadSource);
 
-            if (loadSource < HocClkPartLoadStable_EnumMax) {
-                gContext.stable.partLoad[loadSource] = board::GetPartLoad((HocClkPartLoad)loadSource);
+            if (loadSource < SkyClkPartLoadStable_EnumMax) {
+                gContext.stable.partLoad[loadSource] = board::GetPartLoad((SkyClkPartLoad)loadSource);
             }
         }
 
-        for (unsigned int voltageSource = 0; voltageSource < HocClkVoltage_EnumMax; voltageSource++) {
-            gContext.voltages[voltageSource] = board::GetVoltage((HocClkVoltage)voltageSource);
+        for (unsigned int voltageSource = 0; voltageSource < SkyClkVoltage_EnumMax; voltageSource++) {
+            gContext.voltages[voltageSource] = board::GetVoltage((SkyClkVoltage)voltageSource);
 
-            if (voltageSource < HocClkVoltageStable_EnumMax) {
-                gContext.stable.voltages[voltageSource] = board::GetVoltage((HocClkVoltage)voltageSource);
+            if (voltageSource < SkyClkVoltageStable_EnumMax) {
+                gContext.stable.voltages[voltageSource] = board::GetVoltage((SkyClkVoltage)voltageSource);
             }
         }
 
-        if (ConfigIntervalTimeout(HocClkConfigValue_CsvWriteIntervalMs, ns, &gLastCsvWriteNs)) {
+        if (ConfigIntervalTimeout(SkyClkConfigValue_CsvWriteIntervalMs, ns, &gLastCsvWriteNs)) {
             file::utils::WriteContextToCsv(&gContext);
         }
 
         // this->context->maxDisplayFreq = board::GetHighestDockedDisplayRate();
-        u32 targetHz = gContext.overrideFreqs[HocClkModule_Display];
+        u32 targetHz = gContext.overrideFreqs[SkyClkModule_Display];
         if (!targetHz) {
-            targetHz = file::config::GetAutoClockHz(gContext.applicationId, HocClkModule_Display, gContext.profile, true);
+            targetHz = file::config::GetAutoClockHz(gContext.applicationId, SkyClkModule_Display, gContext.profile, true);
             if (!targetHz)
-                targetHz = file::config::GetAutoClockHz(HOCCLK_GLOBAL_PROFILE_TID, HocClkModule_Display, gContext.profile, true);
+                targetHz = file::config::GetAutoClockHz(SKYCLK_GLOBAL_PROFILE_TID, SkyClkModule_Display, gContext.profile, true);
         }
 
         return hasChanged;
@@ -447,20 +447,20 @@ namespace mgr {
     void Initialize() {
         gContext = {};
         gContext.applicationId = 0;
-        gContext.profile = HocClkProfile_Handheld;
+        gContext.profile = SkyClkProfile_Handheld;
 
-        for (unsigned int module = 0; module < HocClkModule_EnumMax; module++) {
+        for (unsigned int module = 0; module < SkyClkModule_EnumMax; module++) {
             gContext.freqs[module] = 0;
             gContext.realFreqs[module] = 0;
             gContext.overrideFreqs[module] = 0;
 
-            if (module < HocClkModuleStable_EnumMax) {
+            if (module < SkyClkModuleStable_EnumMax) {
                 gContext.stable.freqs[module] = 0;
                 gContext.stable.realFreqs[module] = 0;
                 gContext.stable.overrideFreqs[module] = 0;
             }
 
-            RefreshFreqTableRow((HocClkModule)module);
+            RefreshFreqTableRow((SkyClkModule)module);
         }
 
         gRunning = false;
@@ -469,18 +469,18 @@ namespace mgr {
 
         board::FuseData *fuse = board::GetFuseData();
 
-        gContext.speedos[HocClkSpeedo_CPU] = fuse->cpuSpeedo;
-        gContext.speedos[HocClkSpeedo_GPU] = fuse->gpuSpeedo;
-        gContext.speedos[HocClkSpeedo_SOC] = fuse->socSpeedo;
-        gContext.iddq[HocClkSpeedo_CPU] = fuse->cpuIDDQ;
-        gContext.iddq[HocClkSpeedo_GPU] = fuse->gpuIDDQ;
-        gContext.iddq[HocClkSpeedo_SOC] = fuse->socIDDQ;
+        gContext.speedos[SkyClkSpeedo_CPU] = fuse->cpuSpeedo;
+        gContext.speedos[SkyClkSpeedo_GPU] = fuse->gpuSpeedo;
+        gContext.speedos[SkyClkSpeedo_SOC] = fuse->socSpeedo;
+        gContext.iddq[SkyClkSpeedo_CPU] = fuse->cpuIDDQ;
+        gContext.iddq[SkyClkSpeedo_GPU] = fuse->gpuIDDQ;
+        gContext.iddq[SkyClkSpeedo_SOC] = fuse->socIDDQ;
         gContext.waferX = fuse->waferX;
         gContext.waferY = fuse->waferY;
 
-        board::SetGpuSchedulingMode((GpuSchedulingMode)file::config::GetConfigValue(HocClkConfigValue_GPUScheduling),
+        board::SetGpuSchedulingMode((GpuSchedulingMode)file::config::GetConfigValue(SkyClkConfigValue_GPUScheduling),
                                     GpuSchedulingOverrideMethod_Ini);
-        gContext.gpuSchedulingMode = (GpuSchedulingMode)file::config::GetConfigValue(HocClkConfigValue_GPUScheduling);
+        gContext.gpuSchedulingMode = (GpuSchedulingMode)file::config::GetConfigValue(SkyClkConfigValue_GPUScheduling);
 
         mgr::StartThreads();
     }
@@ -489,7 +489,7 @@ namespace mgr {
         mgr::ExitThreads();
     }
 
-    HocClkContext GetCurrentContext() {
+    SkyClkContext GetCurrentContext() {
         std::scoped_lock lock{ gContextMutex };
         return gContext;
     }
@@ -502,8 +502,8 @@ namespace mgr {
         return gRunning;
     }
 
-    void GetFreqList(HocClkModule module, std::uint32_t *list, std::uint32_t maxCount, std::uint32_t *outCount) {
-        ASSERT_ENUM_VALID(HocClkModule, module);
+    void GetFreqList(SkyClkModule module, std::uint32_t *list, std::uint32_t maxCount, std::uint32_t *outCount) {
+        ASSERT_ENUM_VALID(SkyClkModule, module);
 
         *outCount = std::min(maxCount, gFreqTable[module].count);
         memcpy(list, &gFreqTable[module].list[0], *outCount * sizeof(gFreqTable[0].list[0]));
@@ -518,12 +518,12 @@ namespace mgr {
         bool isBoost = apmExtIsBoostMode(mode);
 
         // GPU clock should always be the same unless PCV has overwriten our change, so reset it
-        if (RefreshContext() || file::config::Refresh() || (board::GetHz(HocClkModule_GPU) != gContext.freqs[HocClkModule_GPU])) {
+        if (RefreshContext() || file::config::Refresh() || (board::GetHz(SkyClkModule_GPU) != gContext.freqs[SkyClkModule_GPU])) {
             SetClocks(isBoost);
         }
     }
 
     void WaitForNextTick() {
-        svcSleepThread(file::config::GetConfigValue(HocClkConfigValue_PollingIntervalMs) * 1000000ULL);
+        svcSleepThread(file::config::GetConfigValue(SkyClkConfigValue_PollingIntervalMs) * 1000000ULL);
     }
 }  // namespace mgr

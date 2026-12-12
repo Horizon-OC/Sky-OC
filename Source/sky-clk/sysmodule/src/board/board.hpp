@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Souldbminer, Lightos_ and Horizon OC Contributors
+ * Copyright (c) Souldbminer, Lightos_ and Sky OC Contributors
  *
  * This program is free software; you can redistribute it and/or modify it
  * under the terms and conditions of the GNU General Public License,
@@ -26,7 +26,7 @@
 
 #pragma once
 
-#include <hocclk.h>
+#include <skyclk.h>
 #include <switch.h>
 
 #include "board_freq.hpp"
@@ -40,14 +40,14 @@
 #define HOSSVC_HAS_TC (hosversionAtLeast(5, 0, 0))
 
 namespace board {
-    extern HocClkConsoleType gConsoleType;
+    extern SkyClkConsoleType gConsoleType;
     extern FuseData fuseData;
     extern u8 speedoBracket;
     extern u8 cpuSpeedoBracket;
 
     void Initialize();
     void Exit();
-    HocClkConsoleType GetConsoleType();
+    SkyClkConsoleType GetConsoleType();
     u8 GetGpuSpeedoBracket();
     u8 GetCpuSpeedoBracket();
     FuseData *GetFuseData();

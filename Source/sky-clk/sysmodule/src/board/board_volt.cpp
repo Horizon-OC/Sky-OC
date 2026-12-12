@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Souldbminer, Lightos_ and Horizon OC Contributors
+ * Copyright (c) Souldbminer, Lightos_ and Sky OC Contributors
  *
  * Copyright (c) B3711
  *
@@ -19,7 +19,7 @@
 
 #include <battery.h>
 #include <cstring>
-#include <hocclk.h>
+#include <skyclk.h>
 #include <memmem.h>
 #include <switch.h>
 
@@ -106,33 +106,33 @@ namespace board {
 
     }
 
-    u32 GetVoltage(HocClkVoltage voltage) {
+    u32 GetVoltage(SkyClkVoltage voltage) {
         u32 out = 0;
         BatteryChargeInfo info;
         switch (voltage) {
-            case HocClkVoltage_SOC:
+            case SkyClkVoltage_SOC:
                 rgltrGetVoltage(&rgltrSocSession, &out);
                 break;
-            case HocClkVoltage_EMCVDD2:
+            case SkyClkVoltage_EMCVDD2:
                 rgltrGetVoltage(&rgltrVdd2Session, &out);
                 break;
-            case HocClkVoltage_CPU:
+            case SkyClkVoltage_CPU:
                 rgltrGetVoltage(&rgltrCpuSession, &out);
                 break;
-            case HocClkVoltage_GPU:
+            case SkyClkVoltage_GPU:
                 rgltrGetVoltage(&rgltrGpuSession, &out);
                 break;
-            case HocClkVoltage_EMCVDDQ:
+            case SkyClkVoltage_EMCVDDQ:
                 rgltrGetVoltage(&rgltrVddqSession, &out);
                 break;
-            case HocClkVoltage_Display:
+            case SkyClkVoltage_Display:
                 break;
-            case HocClkVoltage_Battery:
+            case SkyClkVoltage_Battery:
                 batteryInfoGetChargeInfo(&info);
                 out = info.VoltageAvg;
                 break;
             default:
-                ASSERT_ENUM_VALID(HocClkVoltage, voltage);
+                ASSERT_ENUM_VALID(SkyClkVoltage, voltage);
         }
 
         return out > 0 ? out : 0;

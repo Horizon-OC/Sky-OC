@@ -33,13 +33,13 @@ namespace board {
         }
     }  // namespace
 
-    u32 HardcodedRangeFreqList(HocClkModule module, u32 reportedMaxHz, u32 *outList, u32 maxCount) {
+    u32 HardcodedRangeFreqList(SkyClkModule module, u32 reportedMaxHz, u32 *outList, u32 maxCount) {
         switch (module) {
-            case HocClkModule_CPU:
+            case SkyClkModule_CPU:
                 return CopyHzList(CpuFreqListHz, sizeof(CpuFreqListHz) / sizeof(CpuFreqListHz[0]), outList, maxCount);
-            case HocClkModule_GPU:
+            case SkyClkModule_GPU:
                 return CopyHzList(GpuFreqListHz, sizeof(GpuFreqListHz) / sizeof(GpuFreqListHz[0]), outList, maxCount);
-            case HocClkModule_MEM: {
+            case SkyClkModule_MEM: {
                 u32 hz[sizeof(MemFreqListHz) / sizeof(MemFreqListHz[0]) + 1] = {};
                 std::size_t count = sizeof(MemFreqListHz) / sizeof(MemFreqListHz[0]);
 

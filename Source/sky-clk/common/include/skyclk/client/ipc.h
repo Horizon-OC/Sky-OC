@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Souldbminer, Lightos_ and Horizon OC Contributors
+ * Copyright (c) Souldbminer, Lightos_ and Sky OC Contributors
  *
  * This program is free software; you can redistribute it and/or modify it
  * under the terms and conditions of the GNU General Public License,
@@ -12,9 +12,9 @@
  *
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
- * 
+ *
  */
- 
+
 /* --------------------------------------------------------------------------
  * "THE BEER-WARE LICENSE" (Revision 42):
  * <p-sam@d3vs.net>, <natinusala@gmail.com>, <m4x@m4xw.net>
@@ -27,13 +27,27 @@
 
 #pragma once
 
-#include "board.h"
+#include "types.h"
+#include "../config.h"
+#include "../board.h"
+#include "../ipc.h"
 
-typedef struct {
-    uint32_t id;
-    uint32_t cpu_hz;
-    uint32_t gpu_hz;
-    uint32_t mem_hz;
-} HocClkApmConfiguration;
+bool skyclkIpcRunning();
+Result skyclkIpcInitialize(void);
+void skyclkIpcExit(void);
 
-extern HocClkApmConfiguration hocclk_g_apm_configurations[];
+Result skyclkIpcGetAPIVersion(u32* out_ver);
+Result skyclkIpcGetVersionString(char* out, size_t len);
+Result skyclkIpcGetCurrentContext(SkyClkContext* out_context);
+Result skyclkIpcGetProfileCount(u64 tid, u8* out_count);
+Result skyclkIpcSetEnabled(bool enabled);
+Result skyclkIpcExitCmd();
+Result skyclkIpcSetOverride(SkyClkModule module, u32 hz);
+Result skyclkIpcGetProfiles(u64 tid, SkyClkTitleProfileList* out_profiles);
+Result skyclkIpcSetProfiles(u64 tid, SkyClkTitleProfileList* profiles);
+Result skyclkIpcGetFreqList(SkyClkModule module, u32* list, u32 maxCount, u32* outCount);
+
+static inline Result skyclkIpcRemoveOverride(SkyClkModule module)
+{
+    return skyclkIpcSetOverride(module, 0);
+}
