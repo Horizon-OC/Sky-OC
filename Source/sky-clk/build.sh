@@ -23,7 +23,8 @@ for arg in "$@"; do
 done
 
 # dist/ mirrors the SD card root:
-#   kaihen/plugins/sky-clk.nso          -> /kaihen/plugins/
+#   kaihen/plugins/sky-clk/sky-clk.nso  -> /kaihen/plugins/sky-clk/
+#   kaihen/plugins/sky-clk/toolbox.json -> multicore: bsdsocket's cores 0-7 (kaiHEN reads it from the folder)
 #   switch/.overlays/sky-oc-overlay.ovl -> /switch/.overlays/
 #   config/sky-oc/...                   -> /config/sky-oc/
 #   config/ultrahand/...                -> /config/ultrahand/
@@ -41,8 +42,11 @@ pushd "$ROOT_DIR/sysmodule" > /dev/null
 make -j$CORES
 popd > /dev/null
 
-mkdir -p "$DIST_DIR/kaihen/plugins"
-cp -vf "$ROOT_DIR/sysmodule/$PLUGIN_NAME.nso" "$DIST_DIR/kaihen/plugins/$PLUGIN_NAME.nso"
+# kaiHEN reads toolbox.json only from the plugin's folder, and moves a loose .nso into one on start,
+# so the plugin ships in its own folder. "multicore" runs it on all eight cores (bsdsocket's policy).
+mkdir -p "$DIST_DIR/kaihen/plugins/$PLUGIN_NAME"
+cp -vf "$ROOT_DIR/sysmodule/$PLUGIN_NAME.nso" "$DIST_DIR/kaihen/plugins/$PLUGIN_NAME/$PLUGIN_NAME.nso"
+printf '{\n    "multicore": true\n}\n' > "$DIST_DIR/kaihen/plugins/$PLUGIN_NAME/toolbox.json"
 
 echo
 echo "*** Compiling sky-oc overlay ***"

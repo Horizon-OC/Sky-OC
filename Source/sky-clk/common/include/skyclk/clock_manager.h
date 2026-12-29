@@ -72,7 +72,7 @@ typedef struct {
     bool isDram8GB;
 
     // Reserved for future use
-    u8 reserved[0x358];
+    u8 reserved[0x348];
 } SkyClkContext;
 
 typedef struct
@@ -87,4 +87,4 @@ typedef struct
 
 #define SKYCLK_GLOBAL_PROFILE_TID 0xA111111111111111
 
-static_assert(sizeof(SkyClkContext) == 0x4F0);
+static_assert(sizeof(SkyClkContext) == 0x500);

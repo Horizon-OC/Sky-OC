@@ -29,6 +29,7 @@
 #include <cstring>
 
 #include "../board/board.hpp"
+#include "../board/board_load.hpp"
 #include "../board/board_volt.hpp"
 #include "../file/config.hpp"
 #include "../file/errors.hpp"
@@ -407,7 +408,10 @@ namespace mgr {
             if (isDisplay) {
                 realHz = DisplayRefreshRateHz;
             } else {
-                realHz = (module == SkyClkModule_CPU || module == SkyClkModule_GPU || module == SkyClkModule_MEM) ? board::GetHz((SkyClkModule)module) : 0;
+                if (module == SkyClkModule_CPU)
+                    realHz = board::GetMeasuredCpuHz();
+                else
+                    realHz = (module == SkyClkModule_GPU || module == SkyClkModule_MEM) ? board::GetHz((SkyClkModule)module) : 0;
             }
             if (shouldLogFreq) {
                 if (isDisplay) {

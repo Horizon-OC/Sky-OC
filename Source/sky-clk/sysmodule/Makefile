@@ -52,7 +52,15 @@ ASFLAGS  := -g $(ARCH)
 LDFLAGS  := -specs=$(LIBNX)/switch.specs -g $(ARCH) -Wl,-Map,$(BUILD)/$(TARGET).map
 # libounce without mimalloc (see <kaihen/plugin.h>).
 LIBS     := $(foreach l,$(LIBNAMES),-l$(l)) -lkaihen_plugin -lounce_core
-LIBDIRS  := -L$(PORTLIBS_SWITCH2)/lib -L$(LIBNX)/lib $(foreach l,$(LIBNAMES),-L$(CURDIR)/lib/$(l)/lib)
+# libkaihen from the kaiHEN tree once it is built (../kaihen): the devkit's predates the multi-core
+# handoff, so a plugin linked against it runs on one core only. Multi-core needs the tree's.
+KAIHEN_LIB ?= $(abspath $(CURDIR)/../../../../kaihen/libkaihen)
+ifneq ($(wildcard $(KAIHEN_LIB)/build/libkaihen_plugin.a),)
+CFLAGS   := -I$(KAIHEN_LIB)/include $(CFLAGS)
+CXXFLAGS := -I$(KAIHEN_LIB)/include $(CXXFLAGS)
+LIBDIRS  := -L$(KAIHEN_LIB)/build
+endif
+LIBDIRS  += -L$(PORTLIBS_SWITCH2)/lib -L$(LIBNX)/lib $(foreach l,$(LIBNAMES),-L$(CURDIR)/lib/$(l)/lib)
 
 export LD := $(CXX)
 

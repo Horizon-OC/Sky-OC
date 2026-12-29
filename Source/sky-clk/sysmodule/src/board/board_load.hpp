@@ -34,6 +34,7 @@ namespace board {
     void StartLoad();
     void ExitLoad();
     u32 GetPartLoad(SkyClkPartLoad loadSource);
+    u32 GetMeasuredCpuHz();
     void SetGpuSchedulingMode(GpuSchedulingMode mode, GpuSchedulingOverrideMethod method);
 
 }  // namespace board

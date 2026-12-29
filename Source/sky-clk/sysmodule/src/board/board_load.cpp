@@ -24,6 +24,7 @@
 #include <atomic>
 
 #include "../file/errors.hpp"
+#include "../file/file_utils.hpp"
 #include "../hos/nvdrv_s2.h"
 #include "board.hpp"
 #include "board_load.hpp"
@@ -90,13 +91,21 @@ namespace board {
         }
 
         constexpr u64 CpuSamplePeriodNs = 500'000'000;
+        constexpr u32 CpuLoadMaxSlots = 8;
 
-        Thread cpuLoadThread;
-        bool cpuLoadThreadRunning = false;
+        constexpr u32 CpuLoadMaxCores = 6;
+        constexpr u32 CpuLoadUnpinned = CpuLoadMaxSlots;
+
+        Thread cpuLoadThreads[CpuLoadMaxSlots];
+        u32 cpuLoadCoreIds[CpuLoadMaxSlots] = {};
+        u32 cpuLoadThreadCount = 0;
+        bool cpuLoadPinned = false;
+        bool cpuLoadHasCore[CpuLoadMaxSlots] = {};
         std::atomic<bool> cpuLoadExit{false};
-        std::atomic<u32> cpuLoad{0}; /* per mille */
+        std::atomic<u32> cpuLoadPerCore[CpuLoadUnpinned + 1];
 
-        void CpuLoadThreadFunc(void *) {
+        void CpuLoadThreadFunc(void *arg) {
+            const u32 core = *static_cast<u32 *>(arg);
             while (!cpuLoadExit.load(std::memory_order_relaxed)) {
                 u64 idleBefore = 0, idleAfter = 0;
                 svcGetInfo(&idleBefore, InfoType_IdleTickCount, INVALID_HANDLE, -1);
@@ -111,54 +120,169 @@ namespace board {
                     continue;
 
                 const double busy = 1.0 - (static_cast<double>(idle) / static_cast<double>(total));
-                cpuLoad.store(static_cast<u32>(std::clamp(busy * 1000.0, 0.0, 1000.0)), std::memory_order_relaxed);
+                cpuLoadPerCore[core].store(static_cast<u32>(std::clamp(busy * 1000.0, 0.0, 1000.0)), std::memory_order_relaxed);
             }
         }
 
         void StartCpuLoad() {
-            u64 coreMask = 0;
-            s32 core = 0;
-            if (R_SUCCEEDED(svcGetInfo(&coreMask, InfoType_CoreMask, CUR_PROCESS_HANDLE, 0)) && coreMask != 0)
-                core = __builtin_ctzll(coreMask);
-
             cpuLoadExit.store(false, std::memory_order_relaxed);
-            Result rc = threadCreate(&cpuLoadThread, CpuLoadThreadFunc, nullptr, nullptr, 0x1000, 0x20, core);
-            ASSERT_RESULT_OK(rc, "threadCreate");
+            for (u32 i = 0; i <= CpuLoadUnpinned; i++)
+                cpuLoadPerCore[i].store(0, std::memory_order_relaxed);
+            for (u32 i = 0; i < CpuLoadMaxSlots; i++)
+                cpuLoadHasCore[i] = false;
+            cpuLoadPinned = false;
+            cpuLoadThreadCount = 0;
 
-            rc = threadStart(&cpuLoadThread);
-            ASSERT_RESULT_OK(rc, "threadStart");
+            u64 coreMask = 0;
+            if (R_FAILED(svcGetInfo(&coreMask, InfoType_CoreMask, CUR_PROCESS_HANDLE, 0)))
+                coreMask = 0;
 
-            cpuLoadThreadRunning = true;
+            for (u32 core = 0; core < CpuLoadMaxSlots; core++) {
+                if (!((coreMask >> core) & 1))
+                    continue;
+                
+                cpuLoadCoreIds[cpuLoadThreadCount] = core;
+                Result rc = threadCreate(&cpuLoadThreads[cpuLoadThreadCount], CpuLoadThreadFunc, &cpuLoadCoreIds[cpuLoadThreadCount], nullptr,
+                                         0x1000, 0x20, static_cast<s32>(core));
+                if (R_FAILED(rc))
+                    continue;
+                
+                rc = threadStart(&cpuLoadThreads[cpuLoadThreadCount]);
+                if (R_FAILED(rc)) {
+                    threadClose(&cpuLoadThreads[cpuLoadThreadCount]);
+                    continue;
+                }
+                
+                cpuLoadHasCore[core] = true;
+                cpuLoadThreadCount++;
+            }
+            cpuLoadPinned = cpuLoadThreadCount > 0;
+
+            if (cpuLoadThreadCount == 0) {
+                cpuLoadCoreIds[0] = CpuLoadUnpinned;
+                Result rc = threadCreate(&cpuLoadThreads[0], CpuLoadThreadFunc, &cpuLoadCoreIds[0], nullptr, 0x1000, 0x20, -2);
+                if (R_SUCCEEDED(rc))
+                    rc = threadStart(&cpuLoadThreads[0]);
+                if (R_FAILED(rc)) {
+                    threadClose(&cpuLoadThreads[0]);
+                    file::utils::LogLine("[load] cpu load unavailable: rc=%x", rc);
+                    return;
+                }
+                cpuLoadThreadCount = 1;
+            }
+            file::utils::LogLine("[load] cpu load: %u sampler thread(s)", cpuLoadThreadCount);
         }
 
         void ExitCpuLoad() {
-            if (!cpuLoadThreadRunning) {
+            if (!cpuLoadThreadCount) {
                 return;
             }
 
             cpuLoadExit.store(true, std::memory_order_relaxed);
-            threadWaitForExit(&cpuLoadThread);
-            threadClose(&cpuLoadThread);
-            cpuLoadThreadRunning = false;
+            for (u32 i = 0; i < cpuLoadThreadCount; i++) {
+                threadWaitForExit(&cpuLoadThreads[i]);
+                threadClose(&cpuLoadThreads[i]);
+            }
+            cpuLoadThreadCount = 0;
+        }
+
+        u32 CpuLoadMax() {
+            if (!cpuLoadPinned)
+                return cpuLoadPerCore[CpuLoadUnpinned].load(std::memory_order_relaxed);
+            u32 busiest = 0;
+            for (u32 core = 0; core < CpuLoadMaxCores; core++) {
+                if (cpuLoadHasCore[core])
+                    busiest = std::max(busiest, cpuLoadPerCore[core].load(std::memory_order_relaxed));
+            }
+            return busiest;
+        }
+
+        u32 CpuLoadCore(u32 core) {
+            if (core >= CpuLoadMaxSlots || !cpuLoadHasCore[core])
+                return SKYCLK_PART_LOAD_UNAVAILABLE;
+            return cpuLoadPerCore[core].load(std::memory_order_relaxed);
+        }
+        constexpr u64 CpuHzPeriodNs = 1'000'000'000;
+        Thread cpuHzThread;
+        bool cpuHzRunning = false;
+        std::atomic<bool> cpuHzExit{false};
+        std::atomic<u32> cpuHzMeasured{0};
+
+        u32 MeasureCpuHz() {
+            u64 best = ~0ull;
+            for (int t = 0; t < 3; ++t) {
+                u64 x = 0, n = 5000;
+                const u64 t0 = armGetSystemTick();
+                __asm__ volatile(
+                    "1:\n\t"
+                    ".rept 40\n\t"
+                    "add %0, %0, #1\n\t"
+                    ".endr\n\t"
+                    "subs %1, %1, #1\n\t"
+                    "b.ne 1b"
+                    : "+r"(x), "+r"(n) : : "cc");
+                const u64 d = armGetSystemTick() - t0;
+                if (d && d < best)
+                    best = d;
+            }
+            return best == ~0ull ? 0u : static_cast<u32>(200000ull * armGetSystemTickFreq() / best);
+        }
+
+        void CpuHzThreadFunc(void *) {
+            while (!cpuHzExit.load(std::memory_order_relaxed)) {
+                cpuHzMeasured.store(MeasureCpuHz(), std::memory_order_relaxed);
+                svcSleepThread(CpuHzPeriodNs);
+            }
+        }
+
+        void StartCpuHz() {
+            cpuHzExit.store(false, std::memory_order_relaxed);
+            Result rc = threadCreate(&cpuHzThread, CpuHzThreadFunc, nullptr, nullptr, 0x1000, 0x20, -2);
+            if (R_SUCCEEDED(rc))
+                rc = threadStart(&cpuHzThread);
+            if (R_FAILED(rc)) {
+                threadClose(&cpuHzThread);
+                file::utils::LogLine("[load] cpu hz unavailable: rc=%x", rc);
+                return;
+            }
+            cpuHzRunning = true;
+        }
+
+        void ExitCpuHz() {
+            if (!cpuHzRunning)
+                return;
+            cpuHzExit.store(true, std::memory_order_relaxed);
+            threadWaitForExit(&cpuHzThread);
+            threadClose(&cpuHzThread);
+            cpuHzRunning = false;
         }
     }  // namespace
 
     void StartLoad() {
         StartGpuLoad();
         StartCpuLoad();
+        StartCpuHz();
     }
 
     void ExitLoad() {
+        ExitCpuHz();
         ExitCpuLoad();
         ExitGpuLoad();
     }
 
+    u32 GetMeasuredCpuHz() {
+        return cpuHzMeasured.load(std::memory_order_relaxed);
+    }
+
     u32 GetPartLoad(SkyClkPartLoad loadSource) {
+        if (loadSource >= SkyClkPartLoad_CPUCore0 && loadSource <= SkyClkPartLoad_CPUCore7)
+            return CpuLoadCore(loadSource - SkyClkPartLoad_CPUCore0);
+
         switch (loadSource) {
             case SkyClkPartLoad_GPU:
                 return gpuLoad.load(std::memory_order_relaxed);
             case SkyClkPartLoad_CPUMax:
-                return cpuLoad.load(std::memory_order_relaxed);
+                return CpuLoadMax();
             case SkyClkPartLoad_BAT: {
                 BatteryChargeInfo info;
                 batteryInfoGetChargeInfo(&info);

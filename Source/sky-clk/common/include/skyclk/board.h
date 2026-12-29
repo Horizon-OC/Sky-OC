@@ -102,18 +102,28 @@ typedef enum
     SkyClkPowerSensor_EnumMax
 } SkyClkPowerSensor;
 
+#define SKYCLK_PART_LOAD_UNAVAILABLE 0xFFFFFFFFu
+
 typedef enum
 {
     SkyClkPartLoad_EMC = 0,
     SkyClkPartLoad_EMCCpu,
     SkyClkPartLoad_GPU,
-    SkyClkPartLoad_CPUMax,
+    SkyClkPartLoad_CPUMax, // per mille
     SkyClkPartLoad_BAT, // Battery raw charge percentage
     SkyClkPartLoad_FAN,
     SkyClkPartLoad_RamBWAll,
     SkyClkPartLoad_RamBWCpu,
     SkyClkPartLoad_RamBWGpu,
     SkyClkPartLoad_RamBWPeak, // Maximum possible RAM bandwidth
+    SkyClkPartLoad_CPUCore0,
+    SkyClkPartLoad_CPUCore1,
+    SkyClkPartLoad_CPUCore2,
+    SkyClkPartLoad_CPUCore3,
+    SkyClkPartLoad_CPUCore4,
+    SkyClkPartLoad_CPUCore5,
+    SkyClkPartLoad_CPUCore6,
+    SkyClkPartLoad_CPUCore7,
     SkyClkPartLoad_EnumMax
 } SkyClkPartLoad;
 

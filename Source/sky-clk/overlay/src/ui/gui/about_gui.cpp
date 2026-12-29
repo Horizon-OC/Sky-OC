@@ -28,6 +28,7 @@ tsl::elm::ListItem* IddqItem = NULL;
 tsl::elm::ListItem* DramModule = NULL;
 tsl::elm::ListItem* waferCordsItem = NULL;
 tsl::elm::ListItem* creditsItem = NULL;
+tsl::elm::ListItem* CpuCoreItems[8] = {};
 
 #define R_ARROW "\u2192"
 
@@ -70,6 +71,17 @@ void AboutGui::listUI()
     waferCordsItem =
         new tsl::elm::ListItem("Wafer Position:");
     this->listElement->addItem(waferCordsItem);
+
+    this->listElement->addItem(
+        new tsl::elm::CategoryHeader("CPU Load")
+    );
+
+    for (u32 core = 0; core < 8; core++) {
+        char label[16];
+        snprintf(label, sizeof(label), "Core %u", core);
+        CpuCoreItems[core] = new tsl::elm::ListItem(label);
+        this->listElement->addItem(CpuCoreItems[core]);
+    }
 
     this->listElement->addItem(
         new tsl::elm::CategoryHeader("General Info")
@@ -133,6 +145,16 @@ void AboutGui::refresh()
 
     sprintf(strings[2], "X: %d Y: %d", this->context->waferX, this->context->waferY);
     waferCordsItem->setValue(strings[2]);
+
+    for (u32 core = 0; core < 8; core++) {
+        const u32 load = this->context->partLoad[SkyClkPartLoad_CPUCore0 + core];
+        if (load == SKYCLK_PART_LOAD_UNAVAILABLE) {
+            CpuCoreItems[core]->setValue("N/A");
+        } else {
+            sprintf(strings[3 + core], "%u%%", load / 10);
+            CpuCoreItems[core]->setValue(strings[3 + core]);
+        }
+    }
 
 }
 
