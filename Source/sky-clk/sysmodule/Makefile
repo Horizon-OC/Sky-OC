@@ -1,5 +1,5 @@
 #---------------------------------------------------------------------------------
-# hoc-clk: Sky OC clock plugin for Switch 2, built as a kaiHEN plugin (NSO)
+# sky-clk: Sky OC clock plugin for Switch 2, built as a kaiHEN plugin (NSO)
 # with libounce.
 #
 #   make            builds sky-clk.nso

@@ -13,7 +13,7 @@
     "Enabled (Default)": "启用 (默认)",
     "Enable": "启用",
     "Fatal error": "严重错误",
-    "hoc-clk is not running.\n\n\nPlease make sure it is correctly\n\ninstalled and enabled.": "刚安装需要重启生效。\n\n\n请进入后台管理确认后台程序正在运行。",
+    "sky-clk is not running.\n\n\nPlease make sure it is correctly\n\ninstalled and enabled.": "刚安装需要重启生效。\n\n\n请进入后台管理确认后台程序正在运行。",
 
     "Edit App Profile": "编辑应用配置",
     "Edit Global Profile": "编辑全局配置",
@@ -25,7 +25,7 @@
     "Updates": "更新菜单",
     "Credits": "致谢",
 
-    "Could not connect to hoc-clk.\n\n\nPlease make sure it is correctly\n\ninstalled and enabled.": "应用已变更\n\n\n无法连接到 hoc-clk。\n\n首次安装请重启。",
+    "Could not connect to sky-clk.\n\n\nPlease make sure it is correctly\n\ninstalled and enabled.": "应用已变更\n\n\n无法连接到 sky-clk。\n\n首次安装请重启。",
 
     "Sleep Mode": "睡眠模式",
     "Stock": "原厂默认",

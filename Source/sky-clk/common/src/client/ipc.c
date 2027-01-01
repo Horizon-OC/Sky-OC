@@ -15,7 +15,7 @@
  *
  */
 
-/* Client for hoc-clk's kaiHEN plugin. The public skyclkIpc* functions keep the
+/* Client for sky-clk's kaiHEN plugin. The public skyclkIpc* functions keep the
  * legacy hoc:clk signatures; the transport is the plugin's PluginService
  * scalar messages (see <skyclk/kaihen_proto.h>). */
 
@@ -38,7 +38,7 @@ static atomic_size_t g_refCnt;
 
 #define SKYCLK_CLIENT_BAD_INPUT MAKERESULT(Module_Libnx, LibnxError_BadInput)
 
-/* Opens a session to the hoc-clk plugin through kaiHEN. The caller owns *out. */
+/* Opens a session to the sky-clk plugin through kaiHEN. The caller owns *out. */
 static Result OpenPlugin(Service *out)
 {
     Service ro;

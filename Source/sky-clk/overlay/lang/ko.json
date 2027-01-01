@@ -11,7 +11,7 @@
     "Enabled (Default)": "활성화됨(기본값)",
     "Enable": "활성화",
     "Fatal error": "치명적인 오류",
-    "Could not connect to hoc-clk sysmodule.\\n\\n": "hoc-clk 시스템 모듈에 연결할 수 없습니다.\\n\\n",
+    "Could not connect to sky-clk sysmodule.\\n\\n": "sky-clk 시스템 모듈에 연결할 수 없습니다.\\n\\n",
     "Please make sure everything is\\n\\n": "모든 것이 올바른지 확인하십시오.\\n\\n",
     "correctly installed and enabled.": "올바르게 설치되고 활성화되었습니다.",
 

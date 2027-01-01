@@ -51,7 +51,6 @@ void AboutGui::listUI()
         return;
 
 
-
     this->listElement->addItem(
         new tsl::elm::CategoryHeader("Hardware Info")
     );
@@ -135,13 +134,19 @@ void AboutGui::refresh()
 
     if (!this->context)
         return;
-    // Format strings once per refresh
-    sprintf(strings[0], "%u/%u/%u", this->context->speedos[SkyClkSpeedo_CPU], this->context->speedos[SkyClkSpeedo_GPU], this->context->speedos[SkyClkSpeedo_SOC]);
-    // This is how hekate does it
-    sprintf(strings[1], "%u/%u/%u", this->context->iddq[SkyClkSpeedo_CPU], this->context->iddq[SkyClkSpeedo_GPU], this->context->iddq[SkyClkSpeedo_SOC]);
+    // Format strings once per refresh. CPU/SOC only: the GPU words are not read yet.
+    // The sysmodule leaves the fuse fields at zero until it has read them.
+    if (this->context->speedos[SkyClkSpeedo_CPU] != 0) {
+        sprintf(strings[0], "%u/%u", this->context->speedos[SkyClkSpeedo_CPU], this->context->speedos[SkyClkSpeedo_SOC]);
+        sprintf(strings[1], "%u/%u", this->context->iddq[SkyClkSpeedo_CPU], this->context->iddq[SkyClkSpeedo_SOC]);
+    } else {
+        snprintf(strings[0], sizeof(strings[0]), "N/A");
+        snprintf(strings[1], sizeof(strings[1]), "N/A");
+    }
     SpeedoItem->setValue(strings[0]);
     IddqItem->setValue(strings[1]);
-    DramModule->setValue(formatRamModule(this->context->dramID));
+    DramModule->setValue(this->context->speedos[SkyClkSpeedo_CPU] != 0
+        ? formatRamModule(this->context->dramID) : std::string("N/A"));
 
     sprintf(strings[2], "X: %d Y: %d", this->context->waferX, this->context->waferY);
     waferCordsItem->setValue(strings[2]);

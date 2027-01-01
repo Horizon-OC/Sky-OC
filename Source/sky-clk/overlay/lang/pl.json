@@ -11,7 +11,7 @@
     "Enabled (Default)": "Włączone (domyślnie)",
     "Enable": "Włącz",
     "Fatal error": "Fatalny błąd",
-    "Could not connect to hoc-clk sysmodule.\\n\\n": "Nie można połączyć się z modułem sysmodule hoc-clk.\\n\\n",
+    "Could not connect to sky-clk sysmodule.\\n\\n": "Nie można połączyć się z modułem sysmodule sky-clk.\\n\\n",
     "Please make sure everything is\\n\\n": "Upewnij się, że wszystko jest\\n\\n",
     "correctly installed and enabled.": "poprawnie zainstalowany i włączony.",
 

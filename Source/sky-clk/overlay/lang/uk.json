@@ -11,7 +11,7 @@
     "Enabled (Default)": "Увімкнено (за замовчуванням)",
     "Enable": "Увімкнути",
     "Fatal error": "Фатальна помилка",
-    "Could not connect to hoc-clk sysmodule.\\n\\n": "Не вдалося підключитися до системного модуля hoc-clk.\\n\\n",
+    "Could not connect to sky-clk sysmodule.\\n\\n": "Не вдалося підключитися до системного модуля sky-clk.\\n\\n",
     "Please make sure everything is\\n\\n": "Переконайтеся, що все\\n\\n",
     "correctly installed and enabled.": "правильно встановлено та включено.",
 

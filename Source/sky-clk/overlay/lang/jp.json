@@ -30,7 +30,7 @@
     "Board": "Board",
     "USB Charger": "USB Charger",
     "%u.%u%u mV": "%u.%u%u mV",
-    "Could not connect to hoc-clk sysmodule.\\n\\n": "Could not connect to hoc-clk sysmodule.\\n\\n",
+    "Could not connect to sky-clk sysmodule.\\n\\n": "Could not connect to sky-clk sysmodule.\\n\\n",
     "Please make sure everything is\\n\\n": "Please make sure everything is\\n\\n",
     "correctly installed and enabled.": "correctly installed and enabled.",
     "Fatal error": "Fatal error",

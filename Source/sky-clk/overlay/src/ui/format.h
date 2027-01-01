@@ -72,46 +72,16 @@ static inline std::string formatListFreqHzMem(uint32_t hz, RamDisplayUnit unit) 
     return formatListFreqMem(hz / 1000000, unit);
 }
 
-static inline std::string formatRamModule(uint8_t dramID) {
+static inline std::string formatRamModule(uint32_t dramID) {
     switch (dramID) {
-        case 0: return "HB-MGCH 4GB";
-        case 4: return "HM-MGCH 6GB";
-        case 7: return "HM-MGXX 8GB";
-
-        case 1: return "NLE 4GB";
-        case 2: return "WT:C 4GB";
-
-        case 3:
-        case 5 ... 6: return "NEE 4GB";
-
-        case 8:
-        case 12: return "AM-MGCJ 4GB";
-        case 9:
-        case 13: return "AM-MGCJ 8GB";
-
-        case 10:
-        case 14: return "NME 4GB";
-
-        case 11:
-        case 15: return "WT:E 4GB";
-
-        case 17:
-        case 19:
-        case 24: return "AA-MGCL 4GB";
-
-        case 18:
-        case 23:
-        case 28: return "AA-MGCL 8GB";
-
-        case 20 ... 22: return "AB-MGCL 4GB";
-
-        case 25 ... 27: return "WT:F 4GB";
-
-        case 29 ... 31: return "x267 4GB";
-
-        case 32 ... 34: return "WT:B 4GB";
-
-        default: return "Unknown";
+        case 0: return "Micron WT:B 12GB";
+        case 1: return "SK Hynix X067 12GB";
+        case 2: return "Samsung DM-JGCT 12GB";
+        default: {
+            char buf[32];
+            snprintf(buf, sizeof(buf), "Unknown (ID %u)", dramID);
+            return buf;
+        }
     }
 }
 

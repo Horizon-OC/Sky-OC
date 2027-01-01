@@ -16,7 +16,7 @@
  */
 
 /*
- * Wire protocol between hoc-clk's kaiHEN plugin and its clients.
+ * Wire protocol between sky-clk's kaiHEN plugin and its clients.
  *
  * The plugin is a kaiHEN PluginService scalar handler: each request has a
  * command ID and at most KAIHEN_PLUGIN_MESSAGE_SIZE (64) bytes of input, and

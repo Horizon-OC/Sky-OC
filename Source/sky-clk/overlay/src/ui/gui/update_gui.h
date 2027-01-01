@@ -57,12 +57,12 @@ private:
     };
 
     static constexpr PackageInfo kPackages[2] = {
-        {"Sky OC",     "https://github.com/Horizon-OC/Horizon-OC/releases/latest/download/dist.zip", "sdmc:/config/horizon-oc/dist.zip"},
-        {"Sky OC + Extensions", "https://github.com/Horizon-OC/Horizon-OC/releases/latest/download/dist_ext.zip", "sdmc:/config/horizon-oc/dist_ext.zip"},
+        {"Sky OC",     "https://github.com/Horizon-OC/Sky-OC/releases/latest/download/dist.zip", "sdmc:/config/sky-oc/dist.zip"},
+        // {"Sky OC + Extensions", "https://github.com/Sky-OC/Horizon-OC/releases/latest/download/dist_ext.zip", "sdmc:/config/horizon-oc/dist_ext.zip"},
     };
 
-    static constexpr const char *kReleaseApiUrl = "https://api.github.com/repos/Horizon-OC/Horizon-OC/releases/latest";
-    static constexpr const char *kReleaseInfoPath = "sdmc:/config/horizon-oc/release_info.json";
+    static constexpr const char *kReleaseApiUrl = "https://api.github.com/repos/Horizon-OC/Sky-OC/releases/latest";
+    static constexpr const char *kReleaseInfoPath = "sdmc:/config/sky-oc/release_info.json";
 
     bool isBusy() const {
         return m_stage.load(std::memory_order_acquire) != UpdateStage::Idle;

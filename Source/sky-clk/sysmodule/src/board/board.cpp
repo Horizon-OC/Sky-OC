@@ -77,6 +77,7 @@ namespace board {
         ASSERT_RESULT_OK(rc, "rgltrInitialize");
         OpenVoltageSessions();
 
+        StartFuseRead();
         StartLoad();    
 
         batteryInfoInitialize();
@@ -98,6 +99,7 @@ namespace board {
 
         hos::temps::Exit();
 
+        ExitFuseRead();
         ExitLoad();
 
         ExitFan();

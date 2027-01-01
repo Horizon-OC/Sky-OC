@@ -19,6 +19,11 @@
 #include <skyclk.h>
 #include <switch.h>
 
+/* GPU undervolt disabled as it will race with AVFS governor/NAPLL */
+#ifndef SKYCLK_ENABLE_GPU_UNDERVOLT
+#define SKYCLK_ENABLE_GPU_UNDERVOLT 0
+#endif
+
 
 namespace board {
 

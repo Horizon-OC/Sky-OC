@@ -85,6 +85,7 @@ namespace board {
 
     }
 
+#if SKYCLK_ENABLE_GPU_UNDERVOLT
     static Result RequestVoltageForced(RgltrSession *session, u32 microvolt) {
         /* max 1025mV */
         Result rc = rgltrRequestVoltage(session, microvolt + 25'000, microvolt + 25'000);
@@ -92,6 +93,7 @@ namespace board {
             return rc;
         return rgltrRequestVoltage(session, microvolt, microvolt);
     }
+#endif
 
     static void StartGpuVoltThread();
     static void StopGpuVoltThread();
@@ -121,6 +123,7 @@ namespace board {
 
     }
 
+#if SKYCLK_ENABLE_GPU_UNDERVOLT
     namespace {
         constexpr u64 GpuVoltPollNs = 500'000; /* 0.5 ms */
 
@@ -224,6 +227,12 @@ namespace board {
         threadClose(&gpuVoltThread);
         rgltrCloseSession(&rgltrGpuForceSession);
     }
+#else  /* !SKYCLK_ENABLE_GPU_UNDERVOLT */
+    void SetGpuVoltHz(u32) {}
+    void RefreshGpuVoltConfig(u32) {}
+    static void StartGpuVoltThread() {}
+    static void StopGpuVoltThread() {}
+#endif
 
     u32 GetVoltage(SkyClkVoltage voltage) {
         u32 out = 0;

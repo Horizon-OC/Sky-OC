@@ -11,7 +11,7 @@
     "Enabled (Default)": "Ingeschakeld (standaard)",
     "Enable": "Inschakelen",
     "Fatal error": "Fatale fout",
-    "Could not connect to hoc-clk sysmodule.\\n\\n": "Kan geen verbinding maken met hoc-clk sysmodule.\\n\\n",
+    "Could not connect to sky-clk sysmodule.\\n\\n": "Kan geen verbinding maken met sky-clk sysmodule.\\n\\n",
     "Please make sure everything is\\n\\n": "Zorg ervoor dat alles in orde is\\n\\n",
     "correctly installed and enabled.": "correct geïnstalleerd en ingeschakeld.",
 

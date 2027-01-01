@@ -11,7 +11,7 @@
     "Enabled (Default)": "有効 (デフォルト)",
     "Enable": "有効にする",
     "Fatal error": "致命的なエラー",
-    "Could not connect to hoc-clk sysmodule.\\n\\n": "hoc-clk sysmodule に接続できませんでした。\\n\\n",
+    "Could not connect to sky-clk sysmodule.\\n\\n": "sky-clk sysmodule に接続できませんでした。\\n\\n",
     "Please make sure everything is\\n\\n": "すべてが正しいことを確認してください\\n\\n",
     "correctly installed and enabled.": "正しくインストールされ、有効になっています。",
 

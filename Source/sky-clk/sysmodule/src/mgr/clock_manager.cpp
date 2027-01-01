@@ -485,12 +485,6 @@ namespace mgr {
 
         board::FuseData *fuse = board::GetFuseData();
 
-        gContext.speedos[SkyClkSpeedo_CPU] = fuse->cpuSpeedo;
-        gContext.speedos[SkyClkSpeedo_GPU] = fuse->gpuSpeedo;
-        gContext.speedos[SkyClkSpeedo_SOC] = fuse->socSpeedo;
-        gContext.iddq[SkyClkSpeedo_CPU] = fuse->cpuIDDQ;
-        gContext.iddq[SkyClkSpeedo_GPU] = fuse->gpuIDDQ;
-        gContext.iddq[SkyClkSpeedo_SOC] = fuse->socIDDQ;
         gContext.waferX = fuse->waferX;
         gContext.waferY = fuse->waferY;
 
@@ -506,8 +500,24 @@ namespace mgr {
     }
 
     SkyClkContext GetCurrentContext() {
-        std::scoped_lock lock{ gContextMutex };
-        return gContext;
+        SkyClkContext context;
+        {
+            std::scoped_lock lock{ gContextMutex };
+            context = gContext;
+        }
+
+        /* Zero until the fuse words are read. */
+        if (board::FuseLoaded()) {
+            const board::FuseData *fuse = board::GetFuseData();
+            context.speedos[SkyClkSpeedo_CPU] = fuse->cpuSpeedo;
+            context.speedos[SkyClkSpeedo_GPU] = fuse->gpuSpeedo;
+            context.speedos[SkyClkSpeedo_SOC] = fuse->socSpeedo;
+            context.iddq[SkyClkSpeedo_CPU] = fuse->cpuIDDQ;
+            context.iddq[SkyClkSpeedo_GPU] = fuse->gpuIDDQ;
+            context.iddq[SkyClkSpeedo_SOC] = fuse->socIDDQ;
+            context.dramID = (u8)fuse->dramId;
+        }
+        return context;
     }
 
     void SetRunning(bool running) {

@@ -32,9 +32,15 @@ namespace board {
 
         s16 waferX;
         s16 waferY;
+
+        u32 dramId;
     };
 
     void SetGpuBracket(u16 gpuSpeedo, u8 &gpuBracket);
     void SetCpuBracket(u16 cpuSpeedo, u8 &cpuBracket);
+
+    void StartFuseRead();
+    void ExitFuseRead();
+    bool FuseLoaded();
 
 }  // namespace board

@@ -72,7 +72,7 @@ class AppOverlay : public tsl::Overlay {
         tsl::hlp::ScopeGuard smGuard([] { smExit(); });
 
         if (!skyclkIpcRunning()) {
-            return initially<FatalGui>("hoc-clk is not running.\n\n"
+            return initially<FatalGui>("sky-clk is not running.\n\n"
                                        "\n"
                                        "Please make sure it is correctly\n\n"
                                        "installed and enabled.",
@@ -80,7 +80,7 @@ class AppOverlay : public tsl::Overlay {
         }
 
         if (R_FAILED(skyclkIpcInitialize()) || R_FAILED(skyclkIpcGetAPIVersion(&apiVersion))) {
-            return initially<FatalGui>("Could not connect to hoc-clk.\n\n"
+            return initially<FatalGui>("Could not connect to sky-clk.\n\n"
                                        "\n"
                                        "Please make sure it is correctly\n\n"
                                        "installed and enabled.",
@@ -89,7 +89,7 @@ class AppOverlay : public tsl::Overlay {
 
         if (SKYCLK_IPC_API_VERSION != apiVersion) {
             return initially<FatalGui>("Overlay not compatible with\n\n"
-                                       "the running hoc-clk version.\n\n"
+                                       "the running sky-clk version.\n\n"
                                        "\n"
                                        "Please make sure everything is\n\n"
                                        "installed and up to date.",
