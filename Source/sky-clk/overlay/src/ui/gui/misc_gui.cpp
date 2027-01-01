@@ -120,7 +120,7 @@ class GeneralSettingsSubMenuGui : public MiscGui {
         this->addConfigButton(SkyClkConfigValue_PollingIntervalMs, "Polling Interval", ValueRange(50, 1000, 50, "ms", 1), values);
     }
 };
-
+#if 0
 class GpuVoltTableSubMenuGui : public MiscGui {
     public:
     bool handleInput(u64 keysDown, u64 keysHeld, const HidTouchState &touchPos, HidAnalogStickState leftJoyStick,
@@ -168,7 +168,7 @@ class GpuVoltTableSubMenuGui : public MiscGui {
         }
     }
 };
-
+#endif
 void MiscGui::listUI() {
     BaseMenuGui::refresh();
 
@@ -184,7 +184,7 @@ void MiscGui::listUI() {
     });
     generalSubmenu->setValue(R_ARROW);
     this->listElement->addItem(generalSubmenu);
-
+    #if 0
     tsl::elm::ListItem *voltSubmenu = new tsl::elm::ListItem("GPU Voltage Table");
     voltSubmenu->setClickListener([](u64 keys) {
         if (keys & HidNpadButton_A) {
@@ -195,7 +195,7 @@ void MiscGui::listUI() {
     });
     voltSubmenu->setValue(R_ARROW);
     this->listElement->addItem(voltSubmenu);
-
+    #endif
     if (!lastItemName.empty()) {
         this->listElement->jumpToItem(lastItemName);
     }
